@@ -339,7 +339,7 @@ describe("routes", () => {
     expect(markdown.status).toBe(200);
     expect(await markdown.text()).toContain("# Ship an existing project");
 
-    const source = await app.request("/ship/v51.ts");
+    const source = await app.request("/ship/v52.ts");
     expect(source.status).toBe(200);
     expect(source.headers.get("content-type")).toContain("text/plain");
     expect(source.headers.get("cache-control")).toContain("immutable");
@@ -349,7 +349,9 @@ describe("routes", () => {
     expect(sourceBody).toContain("export function domainFromProject");
     expect(sourceBody).toContain("export function runShipCli");
     expect(sourceBody).toContain("export function formatDevStartup");
-    expect(sourceBody).toContain('const CURRENT_SOURCE = "https://shibumistack.dev/ship/v51.ts"');
+    expect(sourceBody).toContain('const CURRENT_SOURCE = "https://shibumistack.dev/ship/v52.ts"');
+    expect(sourceBody).toContain("Kiri: kiri engine restart");
+    expect(sourceBody).toContain("Commit these changes and ship?");
     expect(sourceBody).toContain("Docker cannot reach your container engine.");
     expect(sourceBody).toContain("https://shibumistack.dev/docs/ship/troubleshooting#docker-engine");
     expect(sourceBody).toContain("the Docker socket refused your user");
@@ -380,13 +382,13 @@ describe("routes", () => {
     expect(sourceBody).toContain("shouldTriggerRedeploy");
     expect(sourceBody).toContain("Ship cannot push");
     expect(sourceBody).not.toContain("note(");
-    // Retention window: current + previous two (v49/v50/v51) stay; older
+    // Retention window: current + previous two (v50/v51/v52) stay; older
     // releases are pruned (installers and bootstraps keep current only).
-    expect((await app.request("/ship/v49.ts")).status).toBe(200);
     expect((await app.request("/ship/v50.ts")).status).toBe(200);
+    expect((await app.request("/ship/v51.ts")).status).toBe(200);
     expect((await app.request("/ship/v1.ts")).status).toBe(404);
     expect((await app.request("/ship/v39.ts")).status).toBe(404);
-    expect((await app.request("/ship/v48.ts")).status).toBe(404);
+    expect((await app.request("/ship/v49.ts")).status).toBe(404);
     expect((await app.request("/ship/v999.ts")).status).toBe(404);
     const latest = await app.request("/ship/latest.ts");
     expect(latest.status).toBe(200);
@@ -395,15 +397,15 @@ describe("routes", () => {
 
     const installerRedirect = await app.request("/install/ship");
     expect(installerRedirect.status).toBe(302);
-    expect(installerRedirect.headers.get("location")).toBe("/ship/install-v48.ts");
-    const installer = await app.request("/ship/install-v48.ts");
+    expect(installerRedirect.headers.get("location")).toBe("/ship/install-v49.ts");
+    const installer = await app.request("/ship/install-v49.ts");
     expect(installer.status).toBe(200);
     expect(installer.headers.get("cache-control")).toContain("immutable");
     const installerBody = await installer.text();
     expect(installerBody).toContain("First installation runs setup with Clack");
-    expect(installerBody).toContain("ship/v51.ts");
+    expect(installerBody).toContain("ship/v52.ts");
     expect(installerBody).not.toContain("ship/v48.ts");
-    expect(installerBody).not.toContain("ship/v50.ts");
+    expect(installerBody).not.toContain("ship/v51.ts");
     expect(installerBody).toContain("Setup files were kept so setup can resume");
     expect(installerBody).not.toContain("Installer changes were rolled back");
     expect(installerBody).toContain('"ship:update"');
@@ -414,22 +416,22 @@ describe("routes", () => {
     expect(installerBody).toContain('"--setup", ...process.argv.slice(2)');
     expect((await app.request("/ship/install-v1.ts")).status).toBe(404);
     expect((await app.request("/ship/install-v38.ts")).status).toBe(404);
-    expect((await app.request("/ship/install-v47.ts")).status).toBe(404);
+    expect((await app.request("/ship/install-v48.ts")).status).toBe(404);
 
     const bootstrapRedirect = await app.request("/install/ship.sh");
     expect(bootstrapRedirect.status).toBe(302);
-    expect(bootstrapRedirect.headers.get("location")).toBe("/ship/bootstrap-v30.sh");
-    const bootstrap = await app.request("/ship/bootstrap-v30.sh");
+    expect(bootstrapRedirect.headers.get("location")).toBe("/ship/bootstrap-v31.sh");
+    const bootstrap = await app.request("/ship/bootstrap-v31.sh");
     expect(bootstrap.status).toBe(200);
     expect(bootstrap.headers.get("cache-control")).toContain("immutable");
     const bootstrapBody = await bootstrap.text();
-    expect(bootstrapBody).toContain("ship/install-v48.ts");
+    expect(bootstrapBody).toContain("ship/install-v49.ts");
     expect(bootstrapBody).toContain('bun "$temporary" "$@"');
     expect((await app.request("/ship/bootstrap-v1.sh")).status).toBe(404);
     expect((await app.request("/ship/bootstrap-v27.sh")).status).toBe(404);
     expect((await app.request("/ship/bootstrap-v28.sh")).status).toBe(404);
-    expect((await app.request("/ship/bootstrap-v29.sh")).status).toBe(404);
-    expect((await app.request("/ship/bootstrap-v30.sh")).status).toBe(200);
+    expect((await app.request("/ship/bootstrap-v30.sh")).status).toBe(404);
+    expect((await app.request("/ship/bootstrap-v31.sh")).status).toBe(200);
   });
 
   test("redirects the server installer to its source", async () => {

@@ -2,11 +2,11 @@
 
 Ship connects a Bun project to `shibumi-server`. Run setup from the local Git root; server registration happens through SSH.
 
-Local requirements are Bun, Git, SSH access, and a Docker-compatible build toolchain. The recommended macOS setup is Colima, Docker CLI, Docker Compose, and Buildx:
+Local requirements are Bun, Git, SSH access, and a Docker-compatible build toolchain (such as Kiri, Colima, OrbStack, or Podman). On macOS with Kiri:
 
 ```sh
-brew install colima docker docker-compose docker-buildx
-colima start
+kiri setup --use
+kiri start
 docker info
 docker compose version
 docker buildx version
@@ -137,7 +137,7 @@ The installer adds `scripts/ship.ts` and these package entries:
 
 `bun ship:setup` refreshes project config. It keeps whatever trigger the project already recorded, so a project set up before `ship:webhook` existed stays on push-to-deploy until `bun ship:webhook --off` says otherwise. Direct Ship uses prebuilt images and needs no GitHub access at all; push-to-deploy uses server builds and is `bun ship:webhook`'s business.
 
-Source: <https://shibumistack.dev/ship/v51.ts>
+Source: <https://shibumistack.dev/ship/v52.ts>
 
 - Commit `scripts/ship.ts`, `shibumi-server.json`, and package changes.
 - Keep SSH targets in local Shibumi config.

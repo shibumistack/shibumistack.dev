@@ -45,6 +45,12 @@ sudo usermod -aG docker "$USER"
 
 Rerun `docker info` before `bun ship`; it prints both `Client` and `Server` sections when the connection works.
 
+### Kiri
+
+```sh
+kiri engine restart
+```
+
 ### Colima
 
 ```sh

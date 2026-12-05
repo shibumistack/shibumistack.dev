@@ -48,7 +48,7 @@ shis add <domain> \
 ```usage
 shis status <app-id> [--commit <full-sha>] [--json]
 shis history <app-id> [--json]
-shis logs <app-id>
+shis logs <app-id> [--runtime [--follow] [--tail <n>]]
 shis rollback <app-id> [--yes]
 shis caddy-cutover <app-id>
 shis caddy-refresh <app-id>

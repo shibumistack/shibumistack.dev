@@ -6,7 +6,7 @@ import { join, resolve } from "node:path";
 const root = process.cwd();
 const packagePath = join(root, "package.json");
 const sourcePath = join(root, "scripts/ship.ts");
-const sourceUrl = "https://shibumistack.dev/ship/v51.ts";
+const sourceUrl = "https://shibumistack.dev/ship/v52.ts";
 const knownSourceHashes = new Set([
   "d4210fd31e0aea625c479c83f74e1d8f6299328a8cdf283bd5c9dceca9ea4b3d",
   "1faf5c7770705567f7d301ea8824eba8edcaf7cf536424c17a5359a4a08d771b",
@@ -56,6 +56,7 @@ const knownSourceHashes = new Set([
   "425a8ca3d0b9b8b27660906ea38ec9acb3441a0e0fcf0bd3be191a8e3bd5bea6",
   "9c9de7cbb7c2d82ce18e429edf216c4c61df24d16a9781035db56bf70d3fad78",
   "73f45cbea9a8b7b1c71b80921728d4e700859e8f85cb4fcf1885f0e370fafe51",
+  "5fb6a16dd46e4e08861c14b515ed29dda303cd8b226cfb603083fef834701386",
 ]);
 const expectedScripts = {
   ship: "bun scripts/ship.ts",
@@ -135,7 +136,7 @@ const existingInstall = await existingFile.exists() && await Bun.file(join(root,
 if (await existingFile.exists()) {
   const existing = await existingFile.text();
   if (existing !== source && !knownSourceHashes.has(hash(existing))) {
-    fail("scripts/ship.ts contains owned changes.\nNext: review and merge https://shibumistack.dev/ship/v51.ts manually.");
+    fail("scripts/ship.ts contains owned changes.\nNext: review and merge https://shibumistack.dev/ship/v52.ts manually.");
   }
 }
 

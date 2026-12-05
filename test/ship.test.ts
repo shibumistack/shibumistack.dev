@@ -365,4 +365,16 @@ describe("static output shipping", () => {
       await rm(context, { recursive: true, force: true });
     }
   });
+
+  test("parseShipArgs accepts runtime log options only with --logs", () => {
+    expect(parseShipArgs(["--logs", "--runtime", "-f", "--tail", "50"])).toMatchObject({
+      logs: true,
+      runtime: true,
+      follow: true,
+      tail: 50,
+    });
+    expect(() => parseShipArgs(["--runtime"])).toThrow("--runtime, --follow, and --tail require --logs");
+    expect(() => parseShipArgs(["--logs", "-f"])).toThrow("--follow and --tail require --runtime");
+    expect(() => parseShipArgs(["--logs", "--runtime", "--tail", "0"])).toThrow("between 1 and 2000");
+  });
 });

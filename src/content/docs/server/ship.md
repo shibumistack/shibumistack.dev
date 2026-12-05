@@ -51,11 +51,11 @@ Run these checks on your computer, not on the VPS. Server-side rootless Podman d
 
 ## Local build requirements
 
-Use Docker CLI, Docker Compose and Buildx connected to a running container engine. On **macOS**, one supported setup is Colima:
+Use Docker CLI, Docker Compose and Buildx connected to a running container engine. On **macOS**, one supported setup is Kiri (Colima, OrbStack, and Podman also work):
 
 ```sh
-brew install colima docker docker-compose docker-buildx
-colima start
+kiri setup --use
+kiri start
 docker info
 docker compose version
 docker buildx version

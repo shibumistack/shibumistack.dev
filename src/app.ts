@@ -545,7 +545,7 @@ function highlightDocsCode(text: string, language = "text"): string {
     code = code
       .replace(/(^|\s)(#[^\n]*)/gm, (_match, lead, value) => `${lead}${token("comment", value)}`)
       .replace(/(&quot;[^\n]*?&quot;|'[^\n]*?')/g, (value) => token("string", value))
-      .replace(/(^|[;&|]\s*)(bun|shis|ssh|sh|git|gh|curl|cd|systemctl|journalctl|podman|npm|docker|colima|brew|mkdir|sudo)(?=\s|$)/gm, (_match, lead, value) => `${lead}${token("command", value)}`)
+      .replace(/(^|[;&|]\s*)(bun|shis|ssh|sh|git|gh|curl|cd|systemctl|journalctl|podman|npm|docker|kiri|colima|brew|mkdir|sudo)(?=\s|$)/gm, (_match, lead, value) => `${lead}${token("command", value)}`)
       .replace(/(^|\s)(--?[a-z][a-z0-9-]*)(?=\s|$)/g, (_match, lead, value) => `${lead}${token("option", value)}`);
   } else if (language === "json") {
     code = code
@@ -795,9 +795,9 @@ app.get("/sitemap.xml", async (c) => {
 });
 
 app.get("/install/server", (c) => c.redirect(`https://raw.githubusercontent.com/shibumistack/shibumi-server/v${serverVersion}/install.sh`, 302));
-app.get("/install/ship", (c) => c.redirect("/ship/install-v48.ts", 302));
-app.get("/install/ship.sh", (c) => c.redirect("/ship/bootstrap-v30.sh", 302));
-app.get("/ship/latest.ts", async (c) => c.body(await read("public/ship/v51.ts"), 200, {
+app.get("/install/ship", (c) => c.redirect("/ship/install-v49.ts", 302));
+app.get("/install/ship.sh", (c) => c.redirect("/ship/bootstrap-v31.sh", 302));
+app.get("/ship/latest.ts", async (c) => c.body(await read("public/ship/v52.ts"), 200, {
   "Cache-Control": "no-cache",
   "Content-Disposition": 'inline; filename="ship.ts"',
   "Content-Type": "text/plain; charset=utf-8",

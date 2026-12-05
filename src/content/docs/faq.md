@@ -10,7 +10,7 @@ You don't push manually. `bun ship` builds from committed HEAD, uploads the imag
 
 ## Why did Ship stop with "working tree has uncommitted changes"?
 
-Ship builds with `git archive`, which packs committed HEAD and nothing else. Your uncommitted edits would not be in the deployed app, and you would not find out until production disagreed with your editor. Ship stops instead. Commit or stash, run `bun ship` again.
+Ship builds with `git archive`, which packs committed HEAD and nothing else. Your uncommitted edits would not be in the deployed app, and you would not find out until production disagreed with your editor. In interactive terminal runs, Ship offers to commit your changes (skipping local `.env*` files) and continue. Under `--yes`, CI, or agent runs, Ship stops instead so nothing gets committed without review.
 
 ## Why didn't setup create a GitHub webhook?
 
