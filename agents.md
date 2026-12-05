@@ -133,6 +133,15 @@ page-local `<style data-page>` blocks by the renderer.
 - Install dialog open/close behavior.
 - Copy buttons for install commands.
 
+Home hero: `src/pages/index.js` plays a two-act terminal demo (`bun create
+shibumi@latest`, then `bun ship`). On screens wider than 820px it lazy-loads
+`public/hero-stack.js`, a three.js scene (vendored r160 in
+`public/vendor/three/`, import map added from script) where each terminal line
+triggers a named beat. Light theme renders ink on a transparent canvas so the
+paper texture shows; dark theme fills the page color and adds bloom. A theme
+switch rebuilds the scene. Without WebGL the stage hides and the terminal runs
+alone.
+
 Keep JavaScript small and framework-free unless the project direction changes.
 The product roadmap mentions Alpine, but this site currently does not use it.
 
