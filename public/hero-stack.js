@@ -70,11 +70,11 @@ export function createStack({ canvas, stage, reduced, light, nameSource }) {
   const ORANGE = tone(0xff8648, 0xe95f19, 3.2), EDGE = tone(0xeee5d7, 0x272016);
   const CREAM = tone(0xf2e2c4, 0x3b2f1f, 1.25), CREAM_LIVE = tone(0xf2e2c4, 0x3b2f1f, 0.98);
   const FRESH = tone(0xff8648, 0xe95f19, 1.9), FLASH = tone(0xffa066, 0xf0792e, 2.7);
-  const GOLD_DIM = tone(0xd9a441, 0x8a6420, 1.1), GOLD = tone(0xffc45c, 0xa06c10, 1.9), GOLD_SOFT = tone(0xf0b552, 0x8f6a1c, 1.02);
-  const WALL = tone(0xff8648, 0xe95f19, 1.5), WALL_LIVE = tone(0xf0b552, 0xb9801c, 1.1);
+  const GOLD_DIM = tone(0xd9a441, 0x7a5a1c, 1.1), GOLD = tone(0xffc45c, 0x8f6410, 1.9), GOLD_SOFT = tone(0xf0b552, 0x7d5c18, 1.02);
+  const WALL = tone(0xff8648, 0xffffff, 1.5), WALL_LIVE = tone(0xf0b552, 0xffffff, 1.1); // light walls are painted in their own colors
   const NAME = tone(0xff7a33, 0xe95f19, 2.6), NAME_LIVE = tone(0xff7a33, 0xd15515, 1.0);
   const PASS = tone(0x78e88f, 0x3d8f50, 2.2), EDGE_GLASS = tone(0xf2e2c4, 0x272016, 1.5);
-  const TRACE = light ? 1 : 1.3, GRID = light ? 0.8 : 0.26, GHOST = light ? 0.34 : 0.22;
+  const TRACE = light ? 1 : 1.3, GRID = light ? 0.95 : 0.26, GHOST = light ? 0.34 : 0.22;
 
   /* ---------------- textures ---------------- */
   const WORDS = ["Bun", "SQLite", "Hono", "Zod"];
@@ -210,15 +210,16 @@ export function createStack({ canvas, stage, reduced, light, nameSource }) {
   const CW = S + 0.44, CH = 1.1;
   function wall(lines) {
     const [c, x] = surface(1024, 290);
-    x.fillStyle = "rgba(255,255,255,.12)";
+    const ink = light ? "233,95,25" : "255,255,255";
+    x.fillStyle = `rgba(${ink},.12)`;
     x.fillRect(0, 0, 1024, 290);
-    x.fillStyle = "rgba(255,255,255,.5)"; // rails and corner posts
+    x.fillStyle = `rgba(${ink},${light ? 0.7 : 0.5})`; // rails and corner posts
     x.fillRect(0, 0, 1024, 12); x.fillRect(0, 278, 1024, 12);
     x.fillRect(0, 0, 14, 290); x.fillRect(1010, 0, 14, 290);
     if (lines) {
-      x.fillStyle = "rgba(20,10,4,.55)";
+      x.fillStyle = light ? "rgba(245,240,228,.94)" : "rgba(20,10,4,.55)";
       x.fillRect(40, 62, 944, 168);
-      x.fillStyle = "#fff";
+      x.fillStyle = light ? "#272016" : "#fff";
       x.font = `600 56px ${MONO}`;
       x.letterSpacing = "6px";
       x.fillText(lines[0], 68, 138);
@@ -288,7 +289,7 @@ export function createStack({ canvas, stage, reduced, light, nameSource }) {
   const [fadeCanvas, fadeX] = surface(256);
   {
     const r = fadeX.createRadialGradient(128, 128, 18, 128, 128, 128);
-    r.addColorStop(0, "#fff"); r.addColorStop(0.3, "#5a5a5a"); r.addColorStop(0.62, "#000");
+    r.addColorStop(0, "#fff"); r.addColorStop(0.3, light ? "#8c8c8c" : "#5a5a5a"); r.addColorStop(0.62, "#000");
     fadeX.fillStyle = r; fadeX.fillRect(0, 0, 256, 256);
   }
   const gridMaterial = decal(tileMap, GOLD_DIM.clone());
