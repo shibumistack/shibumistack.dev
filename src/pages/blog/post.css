@@ -165,3 +165,12 @@
     border-top: 1px solid var(--line);
     margin: 2.5rem 0;
 }
+
+.post-body img {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 0.5rem;
+    border: 1px solid var(--line);
+    margin: 2rem 0;
+}

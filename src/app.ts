@@ -26,6 +26,7 @@ type PageMeta = {
   title: string;
   description: string;
   path: string;
+  image?: string;
 };
 
 type PageFiles = {
@@ -42,6 +43,7 @@ type BlogPost = {
   title: string;
   date: Date;
   excerpt: string;
+  image?: string;
   path: string;
 };
 
@@ -231,11 +233,13 @@ export async function discoverBlogPosts(): Promise<BlogPost[]> {
     const { frontmatter } = parseFrontmatter(text);
     const date = frontmatter?.date ? new Date(String(frontmatter.date)) : new Date(0);
 
+    const rawImage = typeof frontmatter?.image === "string" ? frontmatter.image.trim() : "";
     posts.push({
       slug,
       title: String(frontmatter?.title || slug),
       date,
       excerpt: String(frontmatter?.excerpt || ""),
+      image: rawImage && isSafeHref(rawImage) ? rawImage : undefined,
       path: `${dir}/${entry.name}`,
     });
   }
@@ -389,11 +393,15 @@ function canonicalPath(path: string): string {
 
 async function metaTags(meta?: PageMeta): Promise<string> {
   if (!meta) return "";
+  const image = meta.image
+    ? (meta.image.startsWith("https://") ? meta.image : `https://shibumistack.dev${meta.image}`)
+    : "https://shibumistack.dev/og.png";
 
   return part("meta", {
     url: `https://shibumistack.dev${canonicalPath(meta.path)}`,
     title: meta.title,
     description: meta.description,
+    image,
   });
 }
 
@@ -522,6 +530,7 @@ function safeMarkdownHtml(markdown: string): string {
       if (!isSafeHref(attrs.href)) return children;
       return `<a href="${attrs.href}">${children}</a>`;
     },
+    image: (children, attrs: { src: string }) => isSafeHref(attrs.src) ? `<img src="${attrs.src}" alt="${escapeHtml(children.replace(/<[^>]+>/g, ""))}" loading="lazy">` : "",
     list: (children, attrs: { ordered: boolean }) => {
       const tag = attrs.ordered ? "ol" : "ul";
       return `<${tag}>${children}</${tag}>`;
@@ -748,9 +757,10 @@ async function renderBlogPost(slug: string): Promise<string | undefined> {
   );
   page = insert(page, "body", postBody);
 
+  const description = post.excerpt || "Development notes from Shibumi Stack.";
   let layout = await renderTokens("layout", await read("src/layout.html"), {
     title: `${escapeHtml(title)}: Shibumi Stack`,
-    description: "Development notes from Shibumi Stack.",
+    description: escapeHtml(description),
     canonical: `https://shibumistack.dev/blog/${slug}/`,
     "asset-version": assetVersion,
     "generator-version": createShibumiVersion,
@@ -758,7 +768,7 @@ async function renderBlogPost(slug: string): Promise<string | undefined> {
   const footer = await part("footer", { year: String(packageJson.siteYear) });
   const installDialog = await part("install-dialog");
 
-  const baseMeta = await metaTags({ title: `${title}: Shibumi Stack`, description: "Development notes from Shibumi Stack.", path: `/blog/${slug}` });
+  const baseMeta = await metaTags({ title: `${title}: Shibumi Stack`, description, path: `/blog/${slug}`, image: post.image });
   layout = insert(
     layout,
     "meta",
