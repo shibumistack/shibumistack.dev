@@ -1,6 +1,6 @@
 # History and rollback
 
-## Read recent history
+## Inspect deployment history
 
 ```run
 shis history example-com
@@ -11,36 +11,28 @@ warn|2026-08-12T08:31:02Z  webhook  failed  a15c9e2d773f  health  27546ms
 outro|3 recent records
 ```
 
-Machine-readable form:
+Add `--json` for machine-readable output. Each app keeps its last 100 records in a mode-`0600` JSONL file (timestamp, commit, result, failed stage, duration). Payloads, signatures, secrets, and headers are never logged.
 
-```sh
-shis history example-com --json
-```
+## Roll back to the previous image
 
-Each app keeps latest 100 records in mode-`0600` JSONL. Records contain timestamp, app ID, full commit, operation kind, result, verified GitHub delivery ID, failed stage, and duration when available.
-
-History never stores webhook payloads, signatures, secrets, or request headers.
-
-## Restore the previous image
+From the server:
 
 ```sh
 shis rollback example-com
 ```
 
-Shibumi selects the one previous successful image retained for the app for up to 12 hours, retags it under the Compose image name, recreates the service without building, and verifies health. Successful rollback rotates retention, making the replaced image available for the next rollback. Failed startup or health restores the current image.
-
-Use `--yes` only for confirmed automation:
+Or from your local project:
 
 ```sh
-shis rollback example-com --yes
+bun ship --rollback
 ```
 
-Receiver pauses during rollback and restarts afterward, preventing webhook deployment from racing operator action.
+Pass `--yes` on the server to skip confirmation in scripts.
 
-From a connected project, `bun ship --rollback` invokes the same retained-image rollback over SSH.
+`shibumi-server` retains the last successful image for 12 hours. Rollback pauses the webhook receiver, retags that image, recreates the container without building, and verifies health. If the rollback itself fails health, it restores the current image.
 
 ## What rollback does not undo
 
-Rollback restores an image, not database contents or uploaded files. Persistent volumes stay in place. Keep migrations backward-compatible and use an explicit database backup/restore for data recovery.
+Rollback only swaps the container image. It does not revert SQLite data or uploaded files on persistent volumes. Keep database migrations backward-compatible and use your backup/restore commands for data recovery.
 
-Service recreation can interrupt requests. Caddy retries within a finite window, but a slow startup or recovery from an unhealthy release can exceed it. Deployment output records the measured restore time and retry-budget headroom or overrun. A successful recovery means the previous release is healthy again; it is not a guarantee of zero failed requests during the replacement.
+Recreating the container can briefly interrupt requests if startup takes longer than Caddy's 20-second retry window.

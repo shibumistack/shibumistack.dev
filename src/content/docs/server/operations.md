@@ -1,6 +1,8 @@
 # Server operations
 
-## List apps
+Day-to-day `shis` commands on the Linux host.
+
+## List registered apps
 
 ```run
 shis list
@@ -13,9 +15,7 @@ answer|Caddy       managed
 outro|1 app registered
 ```
 
-Shows the domain, app ID, repository, loopback upstream, checkout, and Caddy ownership.
-
-## Latest status
+## Check latest status
 
 ```run
 shis status example-com
@@ -25,35 +25,37 @@ info|Stage shipped
 outro|https://example.com
 ```
 
-Machine-readable status:
+For scripts: `shis status example-com --commit <full-sha> --json`. For older deploys, see [History and rollback](/docs/server/history-rollback).
+
+## Follow service logs
 
 ```sh
-shis status example-com --commit <full-sha> --json
+journalctl --user -u shibumi-server -f
 ```
 
-Status stores the latest result for each app. [History](/docs/server/history-rollback) keeps up to 100 records.
+Logs record deploy stages and results, never webhook payloads or secrets.
 
-## Update
+## Update shibumi-server
 
 ```sh
 shis update
 ```
 
-Interactive commands check npm with a short timeout and suggest an update when a stable release exists. Registry failures do not block the command. Update installs that exact version, keeps machine config and secrets, moves the local release symlink, and reloads the service.
+Installs the latest stable release, keeps config and secrets intact, and reloads the systemd service.
 
-Installs from 0.10.6 or older live in `~/.local/bin` only, which non-interactive `ssh host shis ...` sessions often miss. Since 0.10.8 setup symlinks `shis` into `/usr/local/bin`; `shis update` skips the sudo prompt and prints the fix instead. Run it once from your machine:
+If you first installed version 0.10.6 or older, `shis` only lives in `~/.local/bin`, which non-interactive SSH commands can miss. Symlink it once into `/usr/local/bin`:
 
 ```sh
 ssh -t your-server 'sudo ln -sf ~/.local/bin/shis /usr/local/bin/shis'
 ```
 
-## Remove app
+## Refresh Caddy retry buffering
 
 ```sh
-shis remove example.com
+shis caddy-refresh <app-id>
 ```
 
-Removes Shibumi config, webhook secret, deployment status, deployment history, managed Caddy route, per-app environment store, and app containers. Preserves checkout, volumes, images, and GitHub webhook, and the outro names each of those so nothing preserved is a surprise later. `--yes` skips confirmation but never bypasses sudo. Removing the last app stops the service.
+Adds the current 20-second restart retry window to an older managed Caddy route without touching your other Caddy settings.
 
 ## Repoint an app's repository
 
@@ -61,36 +63,21 @@ Removes Shibumi config, webhook secret, deployment status, deployment history, m
 shis set-repository example.com github:owner/new-repository
 ```
 
-Moves the existing checkout to `<checkout>.bak`, clones the new repository in its place, and updates the registration. Caddy is untouched and the app is not re-registered. The Compose file path is re-detected in the new repository rather than reused: `set-repository` exists to swap in an unrelated repository, so assuming its layout matches the old one is not safe. If detection fails partway, the original checkout is restored from `.bak` and the registration is left as it was. The command refuses when `<checkout>.bak` already exists.
+Moves the old checkout to `<checkout>.bak`, clones the new repo, re-detects `compose.yaml`, and updates the registration without touching Caddy. If detection fails, it restores the original checkout from `.bak`. (Refuses to run if `<checkout>.bak` already exists.)
 
-`shis add` makes the same offer when the checkout path exists but its Git origin points at a different repository: move it to `.bak` and clone fresh, instead of a dead-end error.
+## Remove an app
+
+```sh
+shis remove example.com
+```
+
+Deletes Shibumi config, webhook secret, status/history, managed Caddy route, env store, and app containers. Keeps your Git checkout, volumes, images, and GitHub webhook (and lists them in the output). Removing the last app stops the service.
 
 ## Uninstall
 
 ```sh
-shis uninstall
+shis uninstall          # removes service, launchers, and releases; keeps config and apps
+shis uninstall --purge  # also removes config and webhook secrets
 ```
 
-Asks for confirmation, then removes service, launchers, and installed releases. Preserves config, secrets, app checkouts, containers, Caddy routes, and GitHub settings. Automation can pass `--yes`.
-
-```sh
-shis uninstall --purge
-```
-
-Purge uses a stronger confirmation and also removes config and webhook secrets. Automation must pass `--purge --yes` explicitly.
-
-## Refresh Caddy buffering
-
-```sh
-shis caddy-refresh <app-id>
-```
-
-After a server update, this command adds the current restart retry budget to an existing managed route. It preserves the route's other Caddy settings and fails closed when the managed directive cannot be identified safely.
-
-## Service logs
-
-```sh
-journalctl --user -u shibumi-server -f
-```
-
-Service logs include stage starts and deployment result. Raw webhook payloads and secrets are not logged.
+Add `--yes` for non-interactive scripts.

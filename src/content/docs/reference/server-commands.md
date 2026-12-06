@@ -1,15 +1,15 @@
 # Server command reference
 
-The installer adds `shis`. `shibumi-server` remains an alias.
+The installer provides `shis` (`shibumi-server` is an alias).
 
 ## Setup
 
 ```usage
 shis                              Guided installation
 shis setup                        Guided installation
-shis init                         Install only, for automation
+shis init                         Non-interactive install
 shis update                       Install latest stable release
-shis uninstall [--purge] [--yes]
+shis uninstall [--purge] [--yes]  Remove service (--purge also removes config and secrets)
 ```
 
 ## Apps
@@ -21,13 +21,11 @@ shis remove <domain|app-id> [--yes]
 shis set-repository <domain|app-id> <repository> [--yes]
 ```
 
-`remove` deletes Shibumi config, the webhook secret, deployment status and history, the managed Caddy route, the per-app environment store, and the app containers. Its outro names what stayed: the checkout, volumes, images, and the GitHub webhook. Removing the last app stops the service.
+- `add`: if the checkout folder exists with a different Git origin, offers to move it to `<checkout>.bak` and clone fresh.
+- `set-repository`: moves the old checkout to `<checkout>.bak`, clones the new repo, and re-detects `compose.yaml` without touching Caddy.
+- `remove`: deletes config, webhook secret, status/history, managed Caddy route, env store, and app containers. Keeps checkout, volumes, images, and GitHub webhook.
 
-`add` on a checkout path whose Git origin points at a different repository offers to move that checkout to `<checkout>.bak` and clone the requested repository fresh. `--yes` accepts the move; the offer is refused only when `<checkout>.bak` already exists.
-
-`set-repository` repoints an app that is already registered. The old checkout moves to `<checkout>.bak`, the new repository is cloned in its place, and the Compose file path is re-detected in the new tree rather than carried over. Caddy and the app registration are otherwise untouched. Failed detection restores the original checkout from `.bak`.
-
-Explicit add requires repository, absolute checkout, and port:
+Non-interactive `shis add`:
 
 ```usage
 shis add <domain> \
@@ -54,22 +52,23 @@ shis caddy-cutover <app-id>
 shis caddy-refresh <app-id>
 ```
 
-Rollback restores the one previous successful image retained for the app for up to 12 hours and verifies health without rebuilding. `caddy-refresh` adds current retry buffering to an existing managed route without replacing its other Caddy settings.
+- `rollback`: restores the previous retained image (kept for 12 hours) without rebuilding and verifies health.
+- `caddy-refresh`: adds the current 20-second retry budget to an existing managed Caddy route.
 
-## Project setup data
+## Client handoff
 
 ```usage
 shis client-config <app-id> [--server-hostname <host>]
 shis webhook-secret <app-id>
 ```
 
-`client-config` prints commit-safe JSON. `webhook-secret` prints secret JSON only for explicit SSH handoff.
+`client-config` prints commit-safe JSON for `shibumi-server.json`. `webhook-secret` prints the secret as JSON for SSH-to-GitHub handoff.
 
-## Service commands
+## Service
 
 ```usage
 shis check --config <path>
 shis serve --config <path>
 ```
 
-`serve` is systemd entrypoint and skips npm update checks.
+`serve` is the systemd entrypoint and skips npm update checks.

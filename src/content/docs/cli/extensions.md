@@ -1,31 +1,57 @@
 # Extensions
 
-Extensions copy feature code into a Shibumi project. The project owns the copied routes, migrations, tests, and configuration.
+Extensions copy feature code straight into your Shibumi project. You own the routes, migrations, tests, and config, and can edit or remove them anytime.
 
-## Command
+## Commands
 
 ```sh
-bun shi add <name>
+bun shi list            # show installed and available extensions
+bun shi add <name>      # preview changes, then install
+bun shi add <name> --dry-run
+bun shi remove <name>   # remove installed files and revert edits
 ```
 
-Before writing, the command lists new files, edits, dependencies, environment variables, migrations, and `agents.md` changes; `--dry-run` stops after the preview and writes nothing. Existing files stop the install; move them aside and re-run. Running the same install twice must not duplicate code.
+`bun shi add` previews every new file, edit, env var, migration, and `agents.md` update before writing. If a target file already exists, it stops instead of overwriting. Running it twice will not duplicate code.
 
-Extensions are removable: `bun shi remove <name>` deletes the installed code and reverses the edits. Tables are never dropped by tooling. `shibumi` is the long form of the same script: `bun shibumi add auth` and `bun run shibumi add auth` behave identically.
+`bun shi remove` deletes the installed files and reverses edits, but never drops database tables. `bun shibumi` is an alias for `bun shi`.
 
-## What an extension contains
+## Available extensions
 
-An extension may include:
+### Auth
 
-- source files with fixed target paths
-- exact edits to existing project files
-- npm dependencies (none of the bundled extensions need any)
-- environment variable names, never values
-- a database migration, numbered into the project's migration stream at install time
-- an editable config file (`src/config/<name>.yaml`) for tunable limits
-- fixture tests
-- a named guide such as `agents/auth.md`
+Cookie sessions with password and email login-link sign-in. Uses `Bun.password` hashing, sha256-hashed tokens, CSRF checks, rate limiting, and a bot honeypot. Adds `users`, `sessions`, and `login_tokens` tables through your project's migration stream.
 
-Example manifest fragment:
+Adds API routes, not ready-made login pages. Requires the full-stack database.
+
+### Email
+
+A [Resend](https://resend.com) send helper using plain `fetch`, with env validation, HTML-escaping templates, webhook signature checks, and tests. Adds no database tables.
+
+### Uploads
+
+Authenticated file uploads checked by magic bytes (PNG, JPEG, GIF, WebP, PDF), not filename or `Content-Type`. Files are stored by sha256 hash on the persistent volume, served only to their owner, and forced to download. Size limits, per-user quotas, and rate limits live in `src/config/uploads.yaml` (default 5 MiB per file).
+
+Adds API routes, not upload UI. Requires `auth` and the full-stack database.
+
+### Admin
+
+A server-rendered panel at `/admin` to list and delete users (with session and upload counts). Access is gated by an `ADMIN_EMAILS` env var; `auth` blocks those addresses from self-service sign-up so nobody else can claim them. Adds no database tables. Requires `auth` and the full-stack database.
+
+## Config files
+
+Extensions with tunable limits ship a commented YAML file at `src/config/<name>.yaml`. Your app imports it directly so `bun run build` bundles the values into the image. To change a limit, edit the YAML file and run `bun ship`. The loader validates every value at startup and refuses to boot on a typo.
+
+Keep secrets, admin emails, and sender addresses in server environment variables (`bun ship:env set`), never in committed YAML.
+
+## Agent guides
+
+Each extension drops its guide in `agents/<name>.md` and merges a marked section into your root `agents.md`. Removing the extension cleans up that section if it has not been edited.
+
+## How extensions work under the hood
+
+Bundled extensions ship inside `create-shibumi`, embedded in your project's `scripts/shibumi.ts`. Installing touches no network and runs no lifecycle scripts.
+
+Each extension has a `manifest.json`, optional `migration.sql`, `agents/<name>.md`, and source files under `files/`:
 
 ```json
 {
@@ -43,33 +69,7 @@ Example manifest fragment:
 }
 ```
 
-## Available extensions
-
-### Auth
-
-Cookie sessions with password and login-link sign-in. `Bun.password` hashing, sha256-hashed session and login tokens, CSRF-protected mutations, rate limiting, a bot honeypot, and `users`, `sessions`, and `login_tokens` tables installed through the project's single migration stream. Requires the full-stack database; other paths are refused.
-
-### Email
-
-A [Resend](https://resend.com)-backed send helper over plain fetch, environment validation, HTML-escaping template rendering, webhook signature verification, and a fixture that proves template variables and delivery handling. No tables.
-
-### Uploads
-
-Authenticated file uploads. Type is decided by magic-byte sniffing (PNG, JPEG, GIF, WebP, PDF), never the client filename or `Content-Type`. Files are stored content-addressed (sha256) on the persistent volume with per-user and per-request size limits, a per-user quota, and an upload rate limit (all in `src/config/uploads.yaml`, default 5 MiB per file); serving is owner-scoped and forced to download. Needs auth and the full-stack database. No tables are dropped on removal.
-
-### Admin
-
-A minimal server-rendered panel at `/admin` for listing and deleting users (with session and upload counts). Access is gated by an `ADMIN_EMAILS` allowlist; auth reserves those addresses from self-service registration so the admin account cannot be claimed by an attacker. No client JS beyond a self-hosted confirm script, no new tables. Needs auth and the full-stack database.
-
-List installed and available extensions with:
-
-```sh
-bun shi list
-```
-
-## File edits
-
-A hook must name the file, the exact text it expects, and the text it will insert after that anchor (or the exact replacement for it). If the expected source is missing, changed, or appears more than once, installation stops without guessing.
+Hooks match exact text (`find`) and either `insert` after it or `replace` it:
 
 ```json
 {
@@ -83,31 +83,4 @@ A hook must name the file, the exact text it expects, and the text it will inser
 }
 ```
 
-## Agent guidance
-
-An extension keeps its instructions in a named file and merges a marked section into root `agents.md`. Removing the extension identifies its section by those markers and excises it only when the content still matches what was installed.
-
-## Package checks
-
-Packed CLI tests install each bundled extension into fixture projects scaffolded from the tarball, run their tests and checks, and prove removal restores the scaffold byte for byte. Installation touches no network, runs no lifecycle scripts, and refuses paths outside the project root, including through symlinks.
-
-## Config
-
-An extension with tunable limits ships a YAML file at `src/config/<name>.yaml`, with comments and human units. The code imports it, so `bun build` bundles the values into the image: the running config always matches the commit that built it, with no server-side drift. Change a limit by editing the file and running `bun ship`. A loader validates every value at startup and refuses to boot on a bad one, so a typo fails the health check instead of silently disabling a limit. Deployment-specific values (secrets, admin emails, sender addresses) stay in environment variables, never in the committed config.
-
-## Package layout
-
-```text
-.
-├── manifest.json
-├── migration.sql
-├── agents/
-│   └── <name>.md
-└── files/
-    └── src/
-        ├── config/
-        │   └── <name>.yaml
-        └── ...
-```
-
-Bundled extensions ship inside the versioned `create-shibumi` package, embedded in the project's own `scripts/shibumi.ts` and covered by its checksum.
+If the anchor text is missing, changed, or appears more than once, installation stops without guessing.

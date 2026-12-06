@@ -1,34 +1,37 @@
 # Install shibumi-server
 
-Install once, as the user who will own deployments.
+Install once on your Linux host as the normal user who will own deployments.
 
-## Host requirements
+## Requirements
 
-- Linux
+- Linux with a systemd user session
 - Git
 - Caddy
-- rootless Podman
-- Podman Compose through `podman compose` or `podman-compose`
-- systemd user session
+- Rootless Podman with `podman compose` or `podman-compose`
 
-Bun is installed by the bootstrap when missing. macOS and Windows users should SSH into the Linux server first. Setup never asks a website for SSH or sudo credentials.
+The installer adds Bun if it is missing. On macOS or Windows, SSH into your Linux server first.
 
-## Run the installer
+## Install
 
 ```sh
 curl -fsSL https://shibumistack.dev/install/server | bash
 ```
 
-The installer checks every host requirement before it writes config. It verifies a working Compose frontend and stores the available command for each app. It stages an exact npm release with lockfile-pinned production dependencies and lifecycle scripts disabled. Both launchers are installed:
+The script checks every requirement before writing anything, stages a pinned release, and installs two commands (`shis` is the short alias used across these docs):
 
 ```usage
 ~/.local/bin/shis
 ~/.local/bin/shibumi-server
 ```
 
-`shis` is the short command used by docs. `shibumi-server` remains compatible.
+## Verify
 
-## Files written
+```sh
+shis --version
+systemctl --user status shibumi-server
+```
+
+## Where files live
 
 ```usage
 ~/.config/shibumi-server/config.json
@@ -38,23 +41,18 @@ The installer checks every host requirement before it writes config. It verifies
 ~/.local/share/shibumi-server/current
 ```
 
-Configuration and secret files use mode `0600`. Service startup uses the pinned local release, not an unpinned network command.
+Config and secrets use mode `0600`. The systemd service always boots from the pinned local release.
 
-## Verify installation
+## Next step
 
-```sh
-shis --version
-systemctl --user status shibumi-server
-```
+From your local project root, follow [Connect project](/docs/server/ship) to register and deploy your first app over SSH. (Server operators can also register apps directly on the host with [`shis add`](/docs/server/add-app).)
 
-Fresh installation has no app yet. From your local project root, continue with [Connect project to server](/docs/server/ship). Local setup registers the app through SSH. [`shis add`](/docs/server/add-app) remains available for server operators and automation.
+## Updating
 
-## Update
-
-User-run `shis` commands check npm for a newer stable release with a short timeout and suggest:
+Interactive `shis` commands check npm for newer stable releases and tell you when one is available:
 
 ```sh
 shis update
 ```
 
-Update validates one stable version, installs that exact release, and reuses idempotent initialization. Machine config, secrets, app checkouts, and running apps survive. Registry timeouts or errors never block commands, and `shis serve` performs no update check.
+Updating keeps your config, secrets, checkouts, and running apps intact. `shis serve` skips update checks.

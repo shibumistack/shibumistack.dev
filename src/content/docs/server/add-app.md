@@ -1,18 +1,19 @@
 # Add an app from the server
 
-This is the server-operator path, one domain and branch at a time. Most users should start from the [local project](/docs/server/ship) instead, which calls this same registration command over SSH.
+Use this page if you are registering an app directly on the server. Most people should run `bun ship:setup` from their [local project](/docs/server/ship) instead, which calls this same command over SSH.
 
 ## Before setup
 
-Your repository needs a Compose file and a service with a loopback health endpoint. Point domain DNS toward the server or use Cloudflare proxying.
+- Your repo needs a `compose.yaml` with a loopback health endpoint.
+- Point your domain's DNS at the server (or proxy it through Cloudflare).
 
-## Preview without changes
+## Preview first
 
 ```sh
 shis add example.com --dry-run
 ```
 
-Dry run performs DNS detection, prompts, port selection, checkout validation, and Caddy detection. It does not write config or secrets, invoke sudo, or change Caddy and systemd.
+Checks DNS, port selection, checkout path, and Caddy without writing files or calling `sudo`.
 
 ## Register
 
@@ -20,9 +21,9 @@ Dry run performs DNS detection, prompts, port selection, checkout validation, an
 shis add example.com
 ```
 
-Interactive setup asks for repository and checkout, assigns the first free port above `9000`, and previews Caddy choices. Public repositories may be cloned.
+Interactive setup asks for the repository and checkout path, picks the first free port above `9000`, and previews the Caddy route.
 
-Private repositories need non-interactive read access for the server deployment user. GitHub CLI can provide HTTPS credentials:
+For **private repositories**, give the server's deploy user non-interactive read access first (either via GitHub CLI or a read-only SSH deploy key):
 
 ```sh
 gh auth login
@@ -30,13 +31,14 @@ gh auth setup-git
 git ls-remote https://github.com/owner/private-repo.git
 ```
 
-Run these commands on the server as the same user that runs `shibumi-server`. A repository-scoped read-only SSH deploy key also works. Verify `git ls-remote` succeeds before registration.
+Verify `git ls-remote` works as the deploy user before registering.
 
-Existing domains preserve their current upstream by default. Shibumi adds only its webhook route until a healthy first deployment and explicit cutover.
+Two safeguards:
 
-If the checkout path already exists but its Git origin points at a different repository, `add` offers to move it to `<checkout>.bak` and clone the requested repository fresh instead of failing outright. `--yes` accepts that move; the offer is refused only when `<checkout>.bak` already exists. To repoint an app that is already registered, use [`shis set-repository`](/docs/server/operations#repoint-an-apps-repository) rather than removing and re-adding it.
+- **Existing domains** keep their current Caddy upstream until your first Shibumi deploy passes health checks and you approve cutover.
+- **Conflicting checkout folders** (same path, different Git origin) can be moved to `<checkout>.bak` and cloned fresh. To repoint an already-registered app, use [`shis set-repository`](/docs/server/operations#repoint-an-apps-repository).
 
-## Automation
+## Non-interactive registration
 
 ```sh
 shis add example.com \
@@ -45,18 +47,16 @@ shis add example.com \
   --port 9100
 ```
 
-A GitHub tree URL selects its branch directly:
+To deploy a specific branch, pass a GitHub tree URL or `--ref`:
 
 ```sh
 shis add staging.example.com \
-  --repository https://github.com/owner/repository/tree/shibumi \
+  --repository https://github.com/owner/repository/tree/staging \
   --checkout /home/deploy/shibumi/staging-example-com \
   --port 9101
 ```
 
-Equivalent explicit form uses `--repository github:owner/repository --ref refs/heads/shibumi`. Domain and branch names remain independent. Each domain accepts webhooks only for its configured branch.
-
-Other optional flags select Compose file, Compose frontend, service, and health path. Append an app-owned test command after `--`:
+To run an app test command inside a temporary container before cutover, append it after `--`:
 
 ```sh
 shis add example.com \
@@ -66,8 +66,6 @@ shis add example.com \
   -- bun test
 ```
 
-Test arguments execute directly in the service container. They are never interpreted as a shell string.
+Other flags (`--compose-file`, `--compose-command`, `--service`, `--health-path`) are listed in [Server commands](/docs/reference/server-commands).
 
-## Run setup again
-
-Repeating the same registration validates stored settings, preserves checkout and webhook secret, skips Caddy mutation, and restarts the service. Conflicting settings fail closed.
+Rerunning `shis add` with the same settings validates the config and restarts the service without touching Caddy or rotating secrets. Conflicting settings are rejected.

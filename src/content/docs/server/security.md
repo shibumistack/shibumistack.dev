@@ -1,33 +1,36 @@
 # Security model
 
-Caddy is the only public listener. The webhook service binds to loopback, and a non-root user runs deployments.
+Caddy is the only public listener. The deploy receiver listens on loopback only, and a non-root user runs deployments and containers.
 
-## Verify webhook requests
+## Webhook verification
 
-The receiver validates the event and delivery headers, enforces a payload limit, verifies `X-Hub-Signature-256`, and matches the configured repository, branch, and exact SHA. Active and successful delivery UUIDs stay in a bounded 24-hour replay cache. Failed deliveries may be retried.
+For push-to-deploy requests, the receiver validates event and delivery headers, caps payload size, verifies `X-Hub-Signature-256`, and matches the registered repo, branch, and exact commit SHA. Active and succeeded delivery UUIDs are tracked in a 24-hour replay cache (failed deliveries can be retried).
 
-HMAC proves a request is authentic; it does not absorb volumetric DDoS. Rate-limit the webhook path in Caddy, a firewall, or your upstream provider.
+HMAC proves authenticity, not DDoS protection. Rate-limit the webhook path in Caddy, your firewall, or Cloudflare.
 
 ## Secrets
 
-Each app gets a unique random 32-byte webhook secret, stored in a mode-`0600` file on the server. Client configuration never contains it. The `webhook-secret` command exists only for the SSH-to-GitHub CLI handoff and emits JSON so the client can keep the value in memory.
+Each app gets a unique 32-byte random webhook secret stored in a mode-`0600` file on the server. It never enters `shibumi-server.json` or Git. (`shis webhook-secret` outputs JSON over SSH only for `bun ship:webhook` to register the hook with GitHub.)
 
-Never commit webhook secrets, application keys, repository credentials, registry credentials, TLS keys, databases, backups, or raw payload logs.
+Never commit secrets, API keys, repo credentials, TLS keys, SQLite files, or backups.
 
-## Limit Caddy privileges
+## Narrow Caddy privileges
 
-Interactive setup explains each privileged change before sudo asks for the password. A root-owned helper accepts schema-validated JSON over stdin, computes controlled paths and loopback upstreams, backs up the source, writes atomically, validates the full config, reloads, and rolls back on failure.
+`shibumi-server` never runs as root. The only privileged piece is a small root-owned Caddy helper invoked via `sudo`. It accepts validated JSON over stdin, computes safe paths and loopback upstreams, backs up the Caddyfile, writes atomically, validates the full config, reloads Caddy, and rolls back on error. It never accepts raw Caddy text, arbitrary paths, or shell commands.
 
-The helper never accepts raw Caddy text, shell commands, file paths, or upstream hosts.
+## Image verification
 
-## Verify image identity
+`bun ship` builds from committed `HEAD` and stamps the image with app ID, repo, full commit SHA, Git tree hash, and platform. Before starting the container with `--no-build`, the server fetches the commit from GitHub, computes the tree hash itself, and rejects any mismatch.
 
-Local Ship builds only the committed `HEAD` and labels the image with the app ID, repository, full revision, Git source tree, and platform. The server fetches the webhook commit, resolves the tree independently, and verifies the labels, exact tag, and platform before Compose starts with `--no-build`.
+## Resource isolation
 
-## Limit resource use
-
-Preflight memory and disk floors protect the host before each deployment. Building on the client keeps production CPU and memory free, and fallback server builds run under a cancellable deadline. systemd caps memory, swap, CPU, and tasks for the receiver and its direct children. Rootless Podman isolates app containers; Compose should set per-app limits and bind app ports to loopback.
+- Memory and disk preflight floors run before every deploy.
+- Local builds keep build load off production; fallback server builds have a 10-minute deadline.
+- systemd caps memory, swap, CPU, and tasks for the receiver.
+- Rootless Podman isolates app containers (set per-app limits and loopback ports in `compose.yaml`).
 
 ## Known limits
 
-The replay cache is in memory and resets on service restart. The installed receiver persists one pending deployment per app; later verified requests replace the pending commit rather than forming a FIFO queue. GitHub commit statuses and external registry workflows are future work.
+- The replay cache lives in memory and resets on service restart.
+- Only one pending deploy is queued per app (newer verified pushes replace the pending one).
+- External container registries and GitHub commit statuses are not supported yet.

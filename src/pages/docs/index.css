@@ -1,6 +1,6 @@
 .shell { width:min(90rem,calc(100% - 2rem)); }
 .docs-frame { --docs-top:6.8rem; display:grid; grid-template-columns:14.5rem minmax(0,48rem) 12rem; justify-content:center; gap:clamp(2rem,4vw,4.5rem); min-height:70vh; padding-top:2rem; font-family:var(--font-sans); }
-.docs-sidebar,.docs-outline { position:sticky; top:var(--docs-top); align-self:start; max-height:calc(100vh - var(--docs-top) - 2rem); overflow:auto; scrollbar-width:thin; }
+.docs-sidebar,.docs-outline { position:sticky; top:var(--docs-top); align-self:start; max-height:calc(100vh - var(--docs-top)); padding-bottom:2rem; overflow:auto; scrollbar-width:thin; }
 .docs-sidebar-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.75rem; }
 .docs-sidebar-head>a { color:var(--text); text-decoration:none; font-size:1rem; font-weight:700; letter-spacing:.01em; }
 .docs-sidebar-head span { color:var(--accent); margin-right:.35rem; }

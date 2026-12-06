@@ -1,10 +1,10 @@
 # Shibumi docs
 
-Generate a Bun app, blog, or static site as source you own. Get it working locally first; deployment to your Linux server is a separate step.
+Shibumi generates Bun apps, blogs, and static sites as plain source code you own, then deploys them to your own Linux VPS or homelab. Get it running locally first; deploying is a separate step.
 
 ## Quick start: run your first app
 
-On your computer, install [Bun](https://bun.com/docs/installation) **1.4.4 or newer** and Git. Check `bun --version`; if Bun is older, run `bun upgrade`. The CLI checks this before creating project files.
+You need [Bun](https://bun.com/docs/installation) **1.4.4 or newer** and Git. Run `bun --version` to check, or `bun upgrade` to update.
 
 No Docker, domain or VPS is needed to run locally.
 
@@ -14,73 +14,83 @@ cd my-app
 bun dev
 ```
 
-Choose **Later** when asked about deployment. Creation installs dependencies and initializes Git without making a commit.
+Pick **Later** when asked about deployment.
 
-Open **http://localhost:9001**. You should see the full-stack starter. Click **Count**, then reload: the value remains because it is stored in SQLite. Keep the terminal running; Ctrl+C stops the server. If the port is already occupied, do not stop another app unless it is yours.
+Open **http://localhost:9001**. Click **Count** and reload the page. The number stays because it is saved in SQLite. Press Ctrl+C to stop the dev server.
 
-Edit the page in `src/app.ts` and refresh to see your change. Browser behavior lives in `public/app.js` and styles in `public/style.css`.
+Edit the page in `src/app.ts` and reload to see your changes. Browser JS lives in `public/app.js`, styles in `public/style.css`.
 
-Before deploying, stop the dev server and run:
+Before you deploy, stop `bun dev` and run the checks:
 
 ```sh
 bun test
-bun check
+bun run check
 bun run build
 ```
 
-`bun check` uses Bun's native TypeScript checker. You do not need a separate TypeScript compiler package.
+`bun run check` uses Bun's built-in TypeScript checker, so you do not need `tsc` installed.
 
-## Choose another starting point
+## Pick a template
 
-Use a different project name if `my-app` already exists. Shibumi refuses to overwrite it.
+**[Full-stack template](/docs/cli/templates/full-stack)** — Bun app with SQLite:
 
-| What you want | Create command | Next step |
-| --- | --- | --- |
-| An app with SQLite | `bun create shibumi@latest my-app --template full-stack` | [Full-stack guide](/docs/cli/templates/full-stack) |
-| A Markdown blog | `bun create shibumi@latest my-blog --template blog` | [Blog guide](/docs/cli/templates/blog) |
-| Plain HTML and CSS | `bun create shibumi@latest my-site --template static` | [Static guide](/docs/cli/templates/static) |
+```sh
+bun create shibumi@latest my-app --template full-stack
+```
 
-All three start with `cd <project-name>` and `bun dev`. Choose **Later** for deployment while trying them. Blog and static also preview on port 9001, so stop one before starting another. For a blog, set your identity and real domain in `src/site.ts` before publishing.
+**[Blog template](/docs/cli/templates/blog)** — Markdown blog:
 
-Already have a site? [Add Ship to an existing project](/ship) instead of creating another one.
+```sh
+bun create shibumi@latest my-blog --template blog
+```
+
+**[Static template](/docs/cli/templates/static)** — plain HTML and CSS site:
+
+```sh
+bun create shibumi@latest my-site --template static
+```
+
+All three start with `cd <name>` and `bun dev` on port 9001. For a blog, set your real domain in `src/site.ts` before publishing.
+
+Already have a project, like an Astro or Vite site, a Bun server, or anything with a `Dockerfile`? [Add Ship to an existing project](/ship) instead of starting from scratch.
 
 ## Put it online when you are ready
 
-Local development does not require a server. Deployment does require these preparations:
+To deploy, you need:
 
-| Where | What must be ready |
-| --- | --- |
-| Your computer | Bun 1.4.4+, Git, SSH and a working Docker CLI, Compose and Buildx connected to a running container engine. [Local build setup](/docs/server/ship#local-build-requirements) |
-| Your Linux server | Git, rootless Podman, a working Compose frontend, Caddy and a systemd user session. The installer checks these; it does not provision a bare VPS for you. [Server requirements](/docs/server/install) |
-| Access | A working `user@server` SSH login, permission to approve server setup through sudo, and repository read access for the deployment user. Private repositories need credentials too. [Repository access](/docs/server/add-app#register) |
-| Your domain | DNS must point to the server and HTTP/HTTPS must be reachable. [Domain setup](/docs/server/add-app#before-setup) |
+- **On your computer:** Bun 1.4.4+, Git, SSH, and Docker (CLI, Compose, and Buildx) connected to a running container engine. [Local build setup](/docs/server/ship#local-build-requirements)
+- **On your Linux server:** Git, rootless Podman with Compose, Caddy, and a systemd user session. [Server install](/docs/server/install) or [homelab guide](/docs/server/homelab)
+- **Access:** SSH login (`user@server`), sudo on the server for initial setup, and repo read access for the deploy user. [Repository access](/docs/server/add-app#register)
+- **Domain:** DNS pointed at the server with HTTP/HTTPS reachable. [Domain setup](/docs/server/add-app#before-setup)
 
-Review your generated source and make the first commit. In a second terminal, from the project root:
+Commit your files, then run setup and ship from the project root:
 
 ```sh
-git status
 git add .
-git commit -m "Create app"
+git commit -m "Initial commit"
 bun ship:setup
 bun ship
 ```
 
-Setup asks for the SSH target and domain, then shows a plan for confirmation. If you have no GitHub origin, it offers to create a private repository using GitHub CLI; install `gh` and sign in if you choose that path. The server also needs read access to the repository.
+Setup asks for your SSH target and domain, shows a plan, and runs on your confirmation. If you do not have a GitHub remote yet, it can create a private repo with `gh`.
 
-Blog and static setup generate container files. Review and commit them when prompted. Agent or non-interactive setup can pause at that review step; commit the generated files and rerun `bun ship:setup`, pushing when requested. Generating files is not a completed deployment.
+For blog and static projects, setup generates container files (`Dockerfile`, `compose.yaml`, `.dockerignore`) and asks to commit them. Non-interactive runs pause there so you can review, commit, push, and rerun `bun ship:setup`.
 
-After `bun ship` succeeds, open the HTTPS URL it prints and check the same page you tested locally. Use `bun ship:status` for state or `bun ship:logs` to investigate a failure. [Deployment troubleshooting](/docs/ship/troubleshooting) explains common local engine and permission errors.
+When `bun ship` finishes, open the HTTPS URL it prints. Useful follow-up commands:
 
-`bun ship --rollback` restores the retained previous image, not earlier database contents. Recovery can interrupt requests; it is not a zero-downtime guarantee. [Rollback details](/docs/server/history-rollback)
+- `bun ship:status` to check the latest deploy
+- `bun ship:logs` to read deploy or app logs
+- `bun ship --rollback` to restore the previous image (leaves your SQLite database untouched)
 
-## Product reference
+Hit a Docker or SSH error? Check [Ship troubleshooting](/docs/ship/troubleshooting).
 
-- [CLI](/docs/cli): flags, existing-project adoption and generated project behavior.
-- [Extensions](/docs/cli/extensions): auth, email, uploads and admin as owned source. Auth and uploads add APIs, not ready-made login or upload pages.
-- [Server](/docs/server): image verification, rootless containers and operations.
-- [Shibumi Forms](/docs/forms): a separate service for submissions from static sites.
-- [Product and server choices](/docs/decisions): the reasons behind the stack.
+## Where to go next
 
-## Markdown for agents
+- [create-shibumi CLI](/docs/cli): flags, templates, and adopting an existing project.
+- [Extensions](/docs/cli/extensions): add auth, email, uploads, or admin as source code.
+- [shibumi-server](/docs/server): how deploys, rollbacks, and rootless containers work.
+- [Shibumi Forms](/docs/forms): collect HTML form submissions on static sites.
+- [FAQ](/docs/faq): answers to common deploy and config questions.
+- [Product and server choices](/docs/decisions): why the stack is built this way.
 
-Every docs page links its direct Markdown file beside the title. [`llms.txt`](/llms.txt) lists all agent-readable docs, including this page at [`/docs/index.md`](/docs/index.md).
+Every docs page also has a raw Markdown link next to its title, and [`llms.txt`](/llms.txt) indexes all of them for coding agents.

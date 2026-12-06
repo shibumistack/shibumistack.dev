@@ -1,12 +1,12 @@
 # create-shibumi CLI
 
-Every template runs locally with Bun and deploys to a Linux VPS through `shibumi-server`. Start with the [quick start](/docs) for a working local app, then return here for flags and project details.
+`create-shibumi` scaffolds a Bun project that runs locally and deploys to a Linux VPS with `shibumi-server`. Start with the [quick start](/docs) if you just want to run an app; use this page for flags, templates, and adopting existing projects.
 
-Requires **Bun 1.4.4 or newer** and Git. Check `bun --version` and use `bun upgrade` if needed. The CLI refuses an older runtime before creating files, including when printing the extension installer. Full-stack and blog use Bun's native `bun check`, not a separate TypeScript compiler dependency.
+Requires **Bun 1.4.4 or newer** and Git. Run `bun upgrade` if you are on an older version.
 
 ## Create a project
 
-Three questions, then the project exists:
+Three questions, then your project is ready:
 
 ```clack
 bun create shibumi@latest my-app
@@ -26,19 +26,24 @@ info|Next: cd quiet-bamboo, bun dev, and bun ship:setup when you're ready
 outro|Docs: https://shibumistack.dev/docs
 ```
 
-Answering **Yes** to the deploy question runs `bun ship:setup` in the same session. Interactive setup offers to commit generated files and ship; stopping or declining leaves the next command printed in the terminal. **Later** defers setup.
+Pick **Yes** on the deploy question to run `bun ship:setup` right away, or **Later** to work locally first.
 
-Automation skips the questions:
+To skip the prompts:
 
 ```sh
 bun create shibumi@latest my-app --template full-stack --yes
 ```
 
-`--template` takes `full-stack`, `blog`, or `static`. `--no-git` and `--no-install` skip those steps. VPS deployment only <span class="dim">(for now)</span>; provider choices stay out until generated fixtures prove each build and deploy path.
+Flags:
+
+- `--template full-stack | blog | static`
+- `--yes` to accept defaults
+- `--no-git` to skip `git init`
+- `--no-install` to skip `bun install`
 
 ## Add deployment to an existing project
 
-A dot instead of a name adopts the current directory. Instead of scaffolding, the deploy script is copied in next to your own files. Your existing files are left as they are, with one exception: `package.json` gains the `ship*` scripts and a `@clack/prompts` dev dependency, since the deploy script imports it.
+Pass `.` instead of a project name to add Ship to an existing directory. Your files stay untouched except `package.json`, which gets the `ship*` scripts and `@clack/prompts` as a dev dependency.
 
 ```clack
 bun create shibumi .
@@ -57,91 +62,77 @@ info|Deployments serve dist/. Review the generated Dockerfile and compose.yaml.
 outro|Docs: https://shibumistack.dev/docs
 ```
 
-The build directory is detected from your dependencies and config files, with the framework signal winning over a directory that happens to be on disk:
+Shibumi detects the build output folder from your dependencies and config files (framework signals take priority over folders on disk):
 
-| Signal | Directory |
+| Signal | Output directory |
 | --- | --- |
 | `astro` or `astro.config.*` | `dist` |
 | `@11ty/eleventy` or `eleventy.config.*` | `_site` |
 | `next` or `next.config.*` | `out` |
 | `vite` or `vite.config.*` | `dist` |
-| a `dist`, `_site`, `out`, or `build` directory | that one |
-| a `public` directory | `public` |
+| Existing `dist`, `_site`, `out`, or `build` folder | That folder |
+| Existing `public` folder | `public` |
 
-A dependency or a config file counts as the same signal. Astro and Eleventy both pull Vite in, so a bare Vite match loses to either of them.
+Choose **Somewhere else** if your output folder is not in that table. Pass `--spa` if unknown routes should fall back to `index.html`; by default they return 404.
 
-Pick **Somewhere else** to type a path the table missed. `--spa` makes unknown paths serve `index.html`; without it, unknown paths 404, which is what a content site wants.
+Adopting stops in three cases instead of guessing:
 
-Adopting refuses in three cases rather than guessing:
+- **You already have a `Dockerfile` or `compose.yaml`.** Remove or rename them if you want Shibumi to generate new ones.
+- **Your `package.json` has a `start` script.** That means it is a server app. Run `bun ship:setup` instead, or `bun ship:setup --static --output-dir <dir>` to deploy a static build from it.
+- **`index.html` is at the repo root with no build folder.** Static images serve one folder, not the whole repo. Move your site into `public/` (`mkdir public && git mv index.html public/`) and run `bun create shibumi .` again.
 
-- **Deployment files already exist.** A `Dockerfile` or `compose.yaml` that Shibumi did not write may build or run something other than your site, so adopting stops and asks you to remove or rename them.
-- **The project is a server app.** A `start` script means something runs inside the container, and that is `bun ship:setup`'s job: it asks server or static and writes the matching files. To ship a static build from a project that also has a `start` script, run `bun ship:setup --static --output-dir <dir>`.
-- **`index.html` sits at the project root with no directory to serve.** The table above found nothing, so the site is a flat pile of files at the root. A static image serves one directory and never packages a whole checkout, so move the site down a level with `mkdir public && git mv index.html public/`, then adopt again. A project with a detected build directory adopts normally, root `index.html` or not.
+If your project has no `build` script, commit the output folder so the shipped image matches the Git commit the server verifies.
 
-Without a build script, the output directory has to be committed already, so the shipped image matches the exact commit the server verifies.
+## What every template includes
 
-## Shared project contract
+Generated projects use their libraries directly with no Shibumi runtime. Each one includes:
 
-Generated projects import their libraries directly. Each applicable project includes:
+- `agents.md` with project rules for coding agents
+- `scripts/ship.ts` and package scripts for dev, setup, status, logs, and deploys
+- Loopback-only Compose config with resource limits and a health check (included in full-stack, generated on setup for blog and static)
 
-- root `agents.md` guidance and reviewed `scripts/ship.ts`
-- package commands for development, setup, status, logs and shipping
-- loopback-only Compose configuration, resource limits and a health check, either included or generated during setup
-
-Full-stack includes an app test suite and TypeScript checking. Blog includes TypeScript checking and a static build. The plain-file static starter needs neither a compiler nor an app test suite. All three use the shared Ship client for deployment and rollback.
-
-Project creation initializes Git only when selected. It never stages or commits user files. Existing paths are never overwritten silently, and failed creation leaves the destination absent or unchanged.
-
-## Static sites
-
-Static publishing depends on an artifact contract rather than a framework adapter:
-
-- output path must be relative and remain inside project root
-- build must produce `index.html`
-- missing or empty output fails before packaging
-- normal file and `404.html` handling is default
-- SPA fallback is explicit, never inferred
-
-Shibumi packages the verified directory in a small static image and checks `/` before deployment. A framework's source `public/` directory does not count unless it is also the completed output.
-
-## Blog
-
-The blog template runs on the same engine as this site — a Bun + Hono markdown renderer — with the parts a blog needs on day one: posts in Markdown, RSS, a sitemap, SEO meta tags, and an `llms.txt` for agents. It builds to `dist/` and ships through the same static path, so `bun ship:setup` arrives pre-configured.
+`create-shibumi` never commits your files or overwrites an existing folder.
 
 ## Full-stack SQLite
 
-A full-stack project stores its database under persistent `/data` and enables WAL mode, foreign keys, and a bounded busy timeout. It includes tracked migrations, a fresh-database migration test, pre-migration backup, backup retention, and an explicit restore command.
+The [full-stack template](/docs/cli/templates/full-stack) ships Bun, Hono, Alpine, Zod, Drizzle, and SQLite stored on a persistent `/data` volume (WAL mode, foreign keys, busy timeout). It includes tracked migrations, pre-migration backups, backup/restore scripts, app tests, and TypeScript checks.
 
-> **Important:** Image rollback does not reverse a database migration. Generated guidance requires backward-compatible migrations and a reviewed restore path before destructive schema changes.
+> **Note:** `bun ship --rollback` swaps the container image, not the database. Keep schema changes backward-compatible and use the backup/restore scripts for data recovery.
 
-The demo counter is deliberately public: one shared row, clamped by a database constraint and rate-limited. Other mutations that touch user data need authentication. Auth and uploads extensions add APIs; they do not generate login or upload pages.
+Auth and uploads extensions add APIs, not login or upload pages.
 
-## Release acceptance
+## Blog
 
-Packed-artifact checks install the CLI outside its source checkout and run the commands each template actually declares. `bun test` in the CLI checkout does not deploy to a server.
+The [blog template](/docs/cli/templates/blog) uses the same Bun + Hono Markdown renderer as this site. It includes Markdown posts, RSS, a sitemap, SEO meta tags, and `llms.txt`. It builds to `dist/` and deploys as a static site.
 
-| Template | Installation | Local checks | Build |
-| --- | --- | --- | --- |
-| Full-stack | `bun install --frozen-lockfile` | `bun test`, `bun run check` | `bun run build` |
-| Blog | `bun install --frozen-lockfile` | `bun run check` | `bun run build` |
-| Static | `bun install --frozen-lockfile` | Plain files; verified by artifact and live checks | None |
+## Static sites
 
-The separate opt-in live matrix scaffolds every current template from a Bun-packed artifact and runs each journey twice against a disposable VPS app. It covers setup, image upload, HTTPS browser checks, redeployment, health-failure recovery and rollback to the expected commit. Full-stack also checks sessions, SQLite values and uploaded bytes across replacement; blog checks posts, feeds, metadata and draft exclusion; static checks nested pages, assets and 404s.
+The [static template](/docs/cli/templates/static) serves plain files from `public/` in a tiny BusyBox image. No build step, no JS runtime.
 
-These checks require an explicitly disposable registration and keep their reports outside the checkout. They are not a claim that every interactive prompt, every extension or every VPS architecture has been tested.
+For any static project, the build folder must stay inside the repo and contain `index.html`. Normal `404.html` handling is the default; SPA fallback is opt-in with `--spa`.
 
 ## Extensions
 
-Full-stack projects include the versioned extension command. Add bundled auth, email, or uploads source with:
+Full-stack projects include `bun shi` to copy bundled feature source into your repo:
 
 ```sh
 bun shi add auth
 ```
 
-The command previews writes, stops on conflicts, records a named guide under `agents/`, and does not duplicate files when repeated. Auth and uploads need the full-stack database; uploads also needs auth installed first.
+It previews every file and edit before writing, stops on conflicts, and adds a guide under `agents/`. Auth and uploads require the full-stack database; uploads also requires auth. See [Extensions](/docs/cli/extensions).
 
-## Deferred
+## Checks per template
 
-Cloudflare, Vercel, Fly.io, background jobs, payments, and a public extension registry remain planned. They stay out until fixture projects can install, build, run, and deploy them without special cases.
+| Template | Install | Local checks | Build |
+| --- | --- | --- | --- |
+| Full-stack | `bun install --frozen-lockfile` | `bun test`, `bun run check` | `bun run build` |
+| Blog | `bun install --frozen-lockfile` | `bun run check` | `bun run build` |
+| Static | `bun install --frozen-lockfile` | None (plain files) | None |
 
-Working server commands are documented in [Server commands](/docs/reference/server-commands).
+Running `bun test` in a project tests the app locally; it does not deploy to a server.
+
+## Planned
+
+Cloudflare, Vercel, Fly.io, background jobs, payments, and a public extension registry are planned but not shipped yet.
+
+For server-side commands, see [Server commands](/docs/reference/server-commands).

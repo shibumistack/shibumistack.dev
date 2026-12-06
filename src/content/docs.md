@@ -1,95 +1,69 @@
-# Shibumi Stack docs
+# Product and server choices
 
-## What works now
+Why Shibumi is built the way it is, and what is ready today.
 
-`create-shibumi` creates a SQLite full-stack app, a blog, or a static site. All three include VPS deployment, and `bun create shibumi .` adds that deployment to a project that already exists.
+## What ships today
 
-[`shibumi-server`](/docs/server) deploys apps to Linux VPS and homelab hosts with rootless Podman, Caddy, and systemd. [Ship](/docs/server/ship) adds committed deployment config and owned TypeScript to an existing Bun project.
+- **`create-shibumi`** scaffolds a SQLite full-stack app, a Markdown blog, or a static site. Running `bun create shibumi .` adds deployment to an existing project instead.
+- **[`shibumi-server`](/docs/server)** deploys apps to a Linux VPS or homelab using rootless Podman, Caddy, and systemd.
+- **[Shibumi Forms](/forms.md)** is a standalone form backend for any static site (hosted pre-alpha or self-hosted).
 
-[Shibumi Forms](/forms.md) is a standalone service: any static site can accept form submissions through plain HTML, built with Shibumi or not. Hosted pre-alpha and self-hosted source are available.
-
-This website runs on Bun and Hono, builds static HTML, and publishes Markdown versions for agents.
-
-## Stack pieces
+## The stack
 
 - **Bun** runs packages, tests, builds, and the server.
 - **Hono** handles routes and middleware.
-- **Zod** validates environment values and request input.
-- **Drizzle** defines schema, queries, and migrations.
-- **SQLite** stores app data without a separate database service.
-- **Alpine** handles behavior inside HTML components.
+- **Zod** validates env vars and request input.
+- **Drizzle** defines the SQLite schema, queries, and migrations.
+- **SQLite** stores app data in one file, with no separate database server.
+- **Alpine** handles small browser interactions inside HTML.
 - **Nanostores** is optional shared browser state.
 
-A project uses only the pieces it needs. Static output, for example, has no server or database runtime.
+Projects only include what they use. Static sites ship no JS runtime or database.
 
-## Product choices
+## Design choices
 
-### Generate files, not a runtime
+### Generated source, not a framework runtime
 
-Shibumi writes source, tests, and deployment config into the project. The generated app imports Bun, Hono, and other chosen tools directly.
+Shibumi writes plain source files, tests, and deploy config into your repo. Your app imports Bun, Hono, and Drizzle directly. There is no Shibumi runtime to upgrade or work around.
 
-### Offer three starting points
+### Extensions copy source into your repo
 
-`create-shibumi` asks what the user is shipping:
+Running `bun shi add auth` (or `email`, `uploads`, `admin`) copies readable routes, migrations, tests, and config directly into your project. Edit or delete any file you want. See [Extensions](/docs/cli/extensions).
 
-```sh
-bun create shibumi@latest my-app
-cd my-app
-bun dev
-```
+### Built-in rules for coding agents
 
-Full-stack projects add Hono, Alpine, Zod, Drizzle, persistent SQLite, migrations, backup, and restore. The blog is the same Bun + Hono engine this site runs on, with posts, RSS, a sitemap, and SEO meta. Static projects provide a build command and output directory.
+Every generated project includes a root `agents.md`. Each extension adds its own guide under `agents/<name>.md` and links it from the root file so agents follow your project's conventions.
 
-### Copy extension code
+### Security defaults in generated code
 
-An extension that adds auth, email, uploads, payments, or admin also copies its routes, config, migrations, tests, and agent instructions. The app can edit or delete those files.
-
-### Record project rules for agents
-
-Generated projects include root `agents.md`. An extension can keep its own guide under `agents/<name>.md` and merge a discoverable section into the root file.
-
-### Put security in generated code
-
-Request validation, secure headers, CSRF checks, loopback port binding, and secret-safe config belong in each relevant generated project. They are not optional polish.
+Input validation, security headers, CSRF checks, loopback port binding, and secret handling are generated into the app from day one, not left for later.
 
 ## Server choices
 
-### Verify requests before deployment
+### Verify before replacing
 
-Caddy terminates HTTPS. The receiver listens on loopback, limits request size, verifies GitHub HMAC signatures, and matches repository, branch, and full commit SHA. A bounded replay cache tracks delivery UUIDs.
+Caddy terminates HTTPS and forwards webhooks to a loopback-only receiver. The server checks the GitHub HMAC signature, repository, branch, full commit SHA, free memory and disk, Compose config, and image labels before touching the running container. If startup or the health check fails, it restores the previous image.
 
-### Run deployment without root
+### Rootless deploys with a narrow sudo helper
 
-A dedicated user owns the receiver, checkout, tests, and rootless containers. systemd limits the receiver and direct child processes. Compose remains in the project and sets app-specific limits.
+A normal Linux user owns the receiver, checkouts, and rootless Podman containers. systemd caps the receiver's memory and CPU. The only root step is a small Caddy helper that accepts validated JSON, writes atomically, validates the full Caddyfile, reloads, and rolls back on error.
 
-Caddy changes use a root-owned helper. The helper accepts validated JSON for a small set of operations, writes atomically, validates full config, reloads, and restores its backup when validation or reload fails.
+### Bounded history and rollback
 
-### Delay cutover until checks pass
+Each app keeps up to 100 deployment records in a mode-`0600` JSONL file (no secrets, payloads, or headers) and retains one previous image for 12 hours.
 
-The current app stays up while the server checks resources, syncs the exact commit, validates Compose, verifies the image, and runs optional app tests. Container replacement begins after those checks. Failed startup or health restores the previous image.
+### Split config by sensitivity
 
-### Bound logs and rollback data
+Commit `shibumi-server.json` and `scripts/ship.ts`. Keep SSH targets in local user config (`~/.config/shibumi/config.json`). Keep machine paths and webhook secrets on the server.
 
-Deployment history stores at most 100 JSONL records per app in a mode-`0600` file. Records exclude secrets, payloads, signatures, and request headers. The server retains one previous image for up to 12 hours.
+## Deploy targets
 
-### Keep config in the right place
-
-Commit `shibumi-server.json` and `scripts/ship.ts`. Keep SSH targets in local config. Keep machine paths and webhook secrets on the server.
-
-## Extensions
-
-Bundled extensions copy reviewed source, tests, migrations, config, and a named agent guide into the app. See [Extensions](/docs/cli/extensions) for commands and package layout.
-
-## Deploy providers
-
-| Target | Status | Planned output |
+| Target | Status | Output |
 | --- | --- | --- |
-| VPS or homelab | Released | Bun app, rootless Podman, Compose, persistent volumes, Caddy, systemd |
-| Static output on VPS | Released | Verified output directory in a pinned static image |
-| Fly.io | Planned | Container plus persistent volume where needed |
-| Cloudflare | Planned | Workers or Pages with D1 where needed |
-| Vercel | Planned | Serverless adapter and external database where needed |
+| Linux VPS or homelab | Released | Rootless Podman, Compose, persistent volumes, Caddy, systemd |
+| Static site on VPS | Released | Verified build folder in a tiny BusyBox image |
+| Fly.io | Planned | Container with persistent volume |
+| Cloudflare | Planned | Workers or Pages with D1 |
+| Vercel | Planned | Serverless adapter with external database |
 
-## Working plan
-
-The current CLI and extension plan is available as Markdown at [`/dx.md`](/dx.md).
+The detailed CLI and extension spec lives at [`/dx.md`](/dx.md).

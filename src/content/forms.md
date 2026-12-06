@@ -1,10 +1,10 @@
 # Shibumi Forms
 
-Shibumi Forms is a standalone service: it accepts submissions from any static site through a plain HTML form, whether or not the site was built with Shibumi. Hosted pre-alpha runs at <https://forms.shibumistack.dev>; the same Bun, Hono, and SQLite code is available at <https://github.com/bitbonsai/shibumi-forms>.
+Shibumi Forms is a standalone form backend for any static site, built with Shibumi or not. Use the free hosted pre-alpha at <https://forms.shibumistack.dev> or self-host the Bun, Hono, and SQLite code from <https://github.com/bitbonsai/shibumi-forms>.
 
 ## Connect a page
 
-Register the page URL and owner email, confirm the email link, then use the generated endpoint:
+Register your site URL and email, confirm the login link, and point your HTML form at the endpoint it gives you:
 
 ```html
 <form action="https://forms.shibumistack.dev/f/your-id" method="post">
@@ -16,32 +16,23 @@ Register the page URL and owner email, confirm the email link, then use the gene
 </form>
 ```
 
-Named text fields become submission fields. Standard HTML posts need no client JavaScript. The endpoint also accepts multipart text fields and JSON from an approved origin.
-
-## Where hosted data lives
-
-On the free hosted service, Shibumi Stack stores your account email, form settings, submissions, and private notes in one SQLite database on a persistent volume attached to the server running `forms.shibumistack.dev`. Your static site keeps only the form endpoint; each submission is sent to that server.
-
-Deleting a record removes it from the live database. Deleted records may remain in encrypted backups for up to 30 days. You can delete individual submissions, a whole form, or your account and all its data.
+Any named input becomes a submission field. Plain HTML posts need no JavaScript. The endpoint also accepts multipart text fields and JSON from approved origins.
 
 ## Review submissions
 
-Email links provide passwordless access to an endpoint's submissions. Owners can page through results, inspect every field, add private notes, export CSV, disable collection, or delete a submission.
+Sign in with an email link to view submissions, add private notes, export CSV, pause collection, or delete entries.
 
-The application renders submitted values as text. Database queries check account ownership. It hashes login tokens, requires CSRF tokens for mutations, escapes spreadsheet formulas in CSV, and omits submitted values and credentials from logs.
+Submitted values are rendered as plain text, CSV exports escape spreadsheet formulas, login tokens are hashed, mutations require CSRF tokens, and submitted values never appear in logs.
 
-## Run it yourself
+## Hosted data
 
-When you self-host, the same data stays on your server in `/data/shibumi-forms.sqlite`, mounted on a persistent volume. The application runs as an unprivileged Bun container, and SQLite uses WAL mode. The repository includes:
+On `forms.shibumistack.dev`, your account email, form settings, submissions, and notes live in a single SQLite database on a persistent volume. You can delete individual submissions, a form, or your entire account. Deleted records are removed from the live database right away and expire from encrypted backups within 30 days.
 
-- `GET /healthz` for process liveness
-- `GET /readyz` for database readiness
-- tracked migrations
-- backup and restore commands
-- operational counts
-- Docker or Podman Compose configuration
+## Self-hosting
 
-Pre-alpha covers contact forms, waitlists, and surveys. It does not include file uploads, teams, webhooks, analytics, or a visual form builder.
+Self-hosting stores the same data in `/data/shibumi-forms.sqlite` (WAL mode) inside an unprivileged Bun container. The repo includes Compose files, tracked migrations, backup and restore scripts, and `/healthz` + `/readyz` endpoints.
+
+Pre-alpha covers contact forms, waitlists, and surveys. File uploads, teams, webhooks, analytics, and a visual form builder are not included.
 
 ## Links
 

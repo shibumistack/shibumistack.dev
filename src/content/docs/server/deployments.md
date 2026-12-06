@@ -1,61 +1,49 @@
 # Deployments
 
-`bun ship` builds one exact committed image locally, uploads it, and asks the server to deploy that commit. Projects that opted into push-to-deploy with `bun ship:webhook` start the same deployment from a signed GitHub push instead.
+By default, `bun ship` builds an image on your machine, uploads it over SSH, and asks `shibumi-server` to deploy that commit. If you opted into push-to-deploy (`bun ship:webhook`), a signed GitHub push triggers the same server flow.
 
 ## Client pipeline
 
-1. Require a clean tree on the configured branch.
-2. Fetch Git and reject a branch that is behind or has diverged.
-3. Run the project's tests and type checks.
-4. Create the build context from the committed `HEAD` with `git archive`.
-5. Build for the server's Linux platform with the Docker layer cache.
-6. Label the image with the app ID, repository, full commit, Git source tree, and platform.
-7. Upload the exact commit-tagged image over SSH.
-8. Push Git, or request an exact-commit redeploy when already pushed.
-9. Follow server status over SSH.
+1. Checks for a clean working tree on the configured branch.
+2. Fetches Git and stops if your branch is behind or diverged.
+3. Runs your project's tests and type checks.
+4. Packs committed `HEAD` with `git archive` and builds for the server's Linux platform (using Docker layer cache; pass `--rebuild` for `--no-cache`).
+5. Labels the image with app ID, repository, commit SHA, Git tree hash, and platform.
+6. Uploads the image over SSH.
+7. Pushes Git (or triggers a redeploy if `HEAD` is already pushed).
+8. Follows deployment status over SSH.
 
-The upload happens before the Git push, so a webhook can never race a missing image. `bun ship --rebuild` passes `--no-cache` while keeping the exact-commit identity.
-
-## Request checks
-
-Before reading the full payload, the receiver checks the route, method, content type, GitHub event, delivery UUID, and signature shape. It then enforces the body size, verifies the HMAC, parses the payload, and matches the repository, branch, and full commit SHA.
-
-Duplicate verified deliveries are acknowledged without deploying twice. One deployment runs per app. While it runs, the installed receiver accepts one pending commit; later verified requests replace that pending commit. The pending deployment starts when active work finishes, including after failure. Queue state survives service restart.
+The upload happens before the Git push, so a webhook can never race a missing image.
 
 ## Server pipeline
 
-1. Check free memory and checkout filesystem space.
-2. Require a clean managed checkout.
-3. Fetch the configured branch and verify the exact webhook SHA.
-4. Resolve the Git source tree independently.
-5. Validate the Compose configuration.
-6. Verify the uploaded tag, app ID, repository, revision, source tree, and platform.
-7. Run optional app tests in a temporary container.
-8. Capture the currently running image.
-9. Start the replacement with `--no-build` and check the loopback health endpoint.
-10. Retain the active image plus one rollback image for up to 12 hours, remove legacy and superseded tags, then prune dangling images.
+Before replacing your running container, the server checks:
 
-The current app keeps running through validation and the optional tests; cutover happens only after they pass.
+1. Request authenticity (HMAC signature, delivery UUID, repo, branch, full commit SHA). Duplicates are ignored; one deploy runs per app with one queued pending commit.
+2. Free memory and disk space.
+3. Clean managed checkout synced to the exact commit, with the Git tree hash resolved independently.
+4. Valid `compose.yaml` and matching image labels/platform.
+5. Optional app test command in a temporary container.
 
-## Runtime metadata
+Only after all checks pass does the server snapshot the current image, start the replacement with `--no-build`, and hit the loopback health endpoint. After a healthy cutover, it keeps one rollback image for 12 hours and prunes old tags.
 
-Every started app service gets two environment variables without any Compose configuration:
+## If startup or health check fails
 
-- `SHIBUMI_COMMIT`: the full commit SHA of the running image.
-- `SHIBUMI_DEPLOYED_AT`: the deployment timestamp in ISO 8601 format.
+The server retags the previous image, recreates the container without building, and re-checks health. The failed deploy stays recorded in `shis status` and `shis history`.
 
-Rollback updates `SHIBUMI_COMMIT` to the retained image's commit. Apps can expose this metadata in version or health responses; apps that ignore it are unaffected.
+## Runtime environment variables
 
-## Failed replacement
+Every started container automatically receives:
 
-If startup or the health check fails, Shibumi retags the previous image under the Compose image name, recreates the service without building, and checks health again. The attempted deployment stays failed in status and history.
+- `SHIBUMI_COMMIT`: full commit SHA of the running image (updated on rollback).
+- `SHIBUMI_DEPLOYED_AT`: ISO 8601 deployment timestamp.
 
-## Resource defaults
+## Default resource floors
 
 - Prebuilt available memory: 512 MiB
 - Fallback server-build available memory: 2 GiB
 - Free disk: 4 GiB
 - Fallback build deadline: 10 minutes
-- Retained earlier successful images: 1 for up to 12 hours (the active image plus one rollback image)
+- Rollback retention: 1 previous image for 12 hours
 
-Images build on the client by default, so running apps never compete with production builds. systemd limits the receiver and fallback build processes; app containers need their own Compose resource limits.
+Local builds keep build CPU and RAM off your server. systemd caps the receiver and fallback builds; set per-app container limits in `compose.yaml`.

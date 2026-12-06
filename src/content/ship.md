@@ -1,6 +1,12 @@
 # Ship an existing project
 
-Ship connects a Bun project to `shibumi-server`. Run setup from the local Git root; server registration happens through SSH.
+Ship connects an existing project to `shibumi-server` and deploys it from your local Git root over SSH. It works with:
+
+- **Static sites from any framework**, including Astro, Vite, Eleventy, Next.js static export (`out/`), or plain HTML/CSS.
+- **Bun server apps** with a `start` script in `package.json`.
+- **Any containerized app** that already has a tracked `Dockerfile` and `compose.yaml`.
+
+For static sites, you can also run `bun create shibumi .` to auto-detect the build output folder. See [Add deployment to an existing project](/docs/cli#add-deployment-to-an-existing-project).
 
 Local requirements are Bun, Git, SSH access, and a Docker-compatible build toolchain (such as Kiri, Colima, OrbStack, or Podman). On macOS with Kiri:
 
@@ -69,7 +75,7 @@ When the project has no GitHub origin, setup offers to create the repository wit
 
 SSH targets stay in mode-`0600` `~/.config/shibumi/config.json`, or `$XDG_CONFIG_HOME/shibumi/config.json`. Projects can reuse one saved server or choose among several. Password login works once per run because Ship reuses its temporary SSH connection.
 
-When no tracked Compose file exists, setup can generate a Bun `Dockerfile`, loopback-only `compose.yaml`, and `.dockerignore`. Existing files are never replaced. Review and commit generated files before resuming:
+When no tracked Compose file exists, setup asks whether you are shipping a Bun server app or a static site and generates a `Dockerfile`, loopback-only `compose.yaml`, and `.dockerignore`. Existing files are never replaced. Review and commit generated files before resuming:
 
 ```sh
 git add Dockerfile compose.yaml .dockerignore package.json bun.lock scripts/ship.ts
@@ -78,7 +84,7 @@ git push
 bun ship:setup
 ```
 
-Generation requires a `start` package script when it must create a Dockerfile. It adds a build stage only when `package.json` has a `build` script. An existing untracked Compose file must be reviewed and committed instead.
+For a Bun server app, Dockerfile generation requires a `start` script in `package.json` and adds a build stage only when a `build` script exists. For a static site, setup uses your `build` script (or committed output folder) and asks which directory holds the built files. An existing untracked Compose file must be reviewed and committed instead.
 
 DNS checks can depend on outside changes. Failed setup leaves owned files in place and prints the command needed to resume.
 
