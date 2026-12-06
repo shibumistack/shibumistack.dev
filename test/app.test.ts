@@ -68,11 +68,12 @@ describe("routes", () => {
     expect(homeBody).toContain('<button class="nav-cta" type="button" data-dialog="install-dialog">Create project</button>');
     expect(homeBody).toContain('data-copy="bun create shibumi@latest my-app"');
 
-    const cli = await app.request("/getnotified");
-    const cliBody = await cli.text();
-    expect(cli.status).toBe(200);
-    expect(cliBody).toContain("The CLI is available");
-    expect(cliBody).toContain("create-shibumi");
+    const notify = await app.request("/getnotified");
+    const notifyBody = await notify.text();
+    expect(notify.status).toBe(200);
+    expect(notifyBody).toContain("Release updates");
+    expect(notifyBody).toContain('action="https://forms.shibumistack.dev/f/gNSCW9F0-IvcUAuThhGu5xpjeExOg-ymeuO4lVU0xgY"');
+    expect(notifyBody).toContain('type="email"');
   });
 
   test("negotiates Markdown only when preferred", async () => {

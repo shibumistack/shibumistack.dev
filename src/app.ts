@@ -136,8 +136,8 @@ const pageMeta: Record<string, PageMeta> = {
     path: "/building",
   },
   getnotified: {
-    title: "create-shibumi CLI: Shibumi Stack",
-    description: "Create SQLite full-stack, blog, and static projects.",
+    title: "Release updates: Shibumi Stack",
+    description: "Get email updates when new Shibumi Stack releases ship.",
     path: "/getnotified",
   },
 };

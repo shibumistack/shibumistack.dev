@@ -1,7 +1,25 @@
 <section class="notified">
-  <div class="notified-mark" aria-hidden="true">{{icon(check)}}</div>
-  <p class="notified-kicker">create-shibumi</p>
-  <h1>The CLI is available<span>.</span></h1>
-  <p>Create a SQLite full-stack app, a blog, or a static site.</p>
-  <a href="/docs/cli">Read CLI docs</a>
+  <p class="notified-kicker">Release updates</p>
+  <h1>Get notified<span>.</span></h1>
+  <p>We'll email you when new <code>create-shibumi</code> and <code>shibumi-server</code> releases ship. No spam.</p>
+  <form class="notify-form notified-form" action="https://forms.shibumistack.dev/f/gNSCW9F0-IvcUAuThhGu5xpjeExOg-ymeuO4lVU0xgY" method="post">
+    <label for="notify-email">Email address</label>
+    <div class="notify-form-row">
+      <input
+        id="notify-email"
+        name="email"
+        type="email"
+        inputmode="email"
+        autocomplete="email"
+        pattern="^[^\s@]+@[^\s@]+\.[^\s@]{2,}$"
+        title="Enter a valid email address (for example, you@example.com)"
+        placeholder="you@example.com"
+        required
+      >
+      <button type="submit">Notify me</button>
+    </div>
+    <input class="notify-honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <p class="notify-fine-print">Powered by <a href="/forms">Shibumi Forms</a>. Unsubscribe anytime.</p>
+  </form>
+  <a class="notified-back" href="/docs">Read the docs</a>
 </section>
