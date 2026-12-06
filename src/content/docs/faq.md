@@ -80,7 +80,9 @@ Note: in push-to-deploy mode, the server builds the image itself. If you want to
 
 ### Does `bun dev` work before I set up a server?
 
-Yes. Before setup, `bun dev` runs on port 9000 (or 9001 for fresh templates). After setup, it uses the port the server assigned, so local and production ports match.
+Yes. Before setup, `bun dev` runs on port 9001. After setup, it uses the port the server assigned, so local and production ports match.
+
+If that port is already in use, `bun dev` finds the next free port and lets you either switch to it or stop the process holding the original port. In non-interactive terminals, it switches to the next free port automatically.
 
 ### Where does my data live, and does rollback touch it?
 
@@ -88,9 +90,20 @@ SQLite lives on a persistent volume at `/data`, outside the container image. Dep
 
 ### Where do secrets and config go?
 
-Secrets live on the server. Run `bun ship:env set KEY=value` to store them; they are injected on the next deploy, survive rollbacks, and never enter Git. `bun ship:env list` prints names without values.
+Secrets live on the server. Run `bun ship:env set KEY=value`, import a file with `bun ship:env import .env`, or pipe via stdin (`printf 'KEY=value\n' | bun ship:env set`) to keep values out of shell history. Secrets are injected on the next deploy, survive rollbacks, and never enter Git. `bun ship:env list` prints names without values.
 
 Non-secret tunables (upload limits, rate windows) go in committed `src/config/*.yaml` files. See [Environment and secrets](https://server.shibumistack.dev/docs/app-env).
+
+### How do I read live app logs, not just deploy logs?
+
+`bun ship:logs` prints the latest deployment log. Pass `--runtime` for container stdout and stderr:
+
+```sh
+bun ship:logs --runtime
+bun ship:logs --runtime --tail 200 -f
+```
+
+`--tail` accepts 1 to 2000 lines (default 100), and `-f` / `--follow` streams live output.
 
 ### Why do form POSTs return 403 in production?
 
