@@ -7,7 +7,7 @@ image: /blog/18-apps.jpg
 
 # Eighteen apps on one small server
 
-I checked `alpha` this evening before sitting down to write this.
+I checked `alpha`, my Hetzner VPS for creative endeavours, this evening before sitting down to write this.
 
 `shis list` printed 18 apps. Every single one came back `healthy (HTTP 200)`. The box costs €7 a month: 2 vCPUs, 3.7 GiB of RAM, and a 38 GB disk. It has been up for 119 days, disk is at 48%, and RAM usage is sitting at 1.4 GiB.
 
