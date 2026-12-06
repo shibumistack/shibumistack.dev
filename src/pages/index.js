@@ -5,6 +5,7 @@
     const typed = cli?.querySelector("#typed");
     const cursor = cli?.querySelector("#cursor");
     const out = cli?.querySelector(".cli-output");
+    const shipNow = cli?.querySelector(".hero-ship-now");
     const replay = cli?.querySelector(".hero-replay");
     if (!cli || !typed || !cursor || !out || !replay) return;
 
@@ -25,32 +26,34 @@
         {
             command: "bun create shibumi@latest",
             rows: [
-                ["home-clack-brand", `${glyph("elbow")}<strong>渋み&nbsp; shibumi</strong>`, "footprint"],
-                ["home-clack-prompt", `${glyph("diamond", "home-clack-submit")}<div><div class="cli-question">Project name?</div><div class="cli-muted cli-option" data-project-name>quiet-bamboo</div></div>`, "named"],
-                ["home-clack-prompt home-clack-select", `${glyph("diamond", "home-clack-active home-clack-filled")}<div><div class="cli-question">What are you shipping?</div><div class="cli-selected cli-option"><span class="cli-dot">●</span> Bun full-stack app (recommended)</div><div class="cli-muted cli-option">○ Blog with RSS, sitemap, SEO</div><div class="cli-muted cli-option">○ Static site: any framework's output</div></div>`, "drop", null, 2900],
+                ["home-clack-brand", `${glyph("elbow")}<strong>渋み&nbsp; shibumi</strong>`],
+                ["home-clack-prompt", `${glyph("diamond", "home-clack-submit")}<div><div class="cli-question">Project name?</div><div class="cli-muted cli-option" data-project-name>quiet-bamboo</div></div>`, "named", null, 1000],
+                ["home-clack-prompt home-clack-select", `${glyph("diamond", "home-clack-submit")}<div><div class="cli-question">What are you shipping?</div><div class="cli-selected cli-option is-picked"><span class="cli-dot">●</span> Bun full-stack app (recommended)</div><div class="cli-muted cli-option">○ Blog with RSS, sitemap, SEO</div><div class="cli-muted cli-option">○ Static site: any framework's output</div></div>`, "drop", [
+                    [`${glyph("diamond", "home-clack-active home-clack-filled")}<div><div class="cli-question">What are you shipping?</div><div class="cli-muted cli-option">○ Bun full-stack app (recommended)</div><div class="cli-muted cli-option">○ Blog with RSS, sitemap, SEO</div><div class="cli-muted cli-option">○ Static site: any framework's output</div></div>`, 550, null, true],
+                ], 2400],
                 ["home-clack-prompt", `${glyph("diamond", "home-clack-submit")}<div><div class="cli-question">Deploy to a VPS now?</div><div class="cli-selected cli-option"><span class="cli-dot">●</span> Later</div></div>`],
-                ["", `${glyph("circle", "home-clack-info home-clack-filled")}<div class="cli-muted">Template copied, dependencies installed, deploy script added (scripts/ship.ts)</div>`, "installed"],
-                ["home-clack-done", `${glyph("elbow")}<div><strong>Created quiet-bamboo</strong><span class="home-clack-next"><b>Next:</b> cd quiet-bamboo &amp;&amp; bun dev</span></div>`, "seal"],
+                ["", `${glyph("circle", "home-clack-info home-clack-filled")}<div class="cli-muted">Template copied, dependencies installed, deploy script added (scripts/ship.ts)</div>`],
+                ["home-clack-done", `${glyph("elbow")}<div><strong>Created quiet-bamboo</strong><span class="home-clack-next"><b>Next:</b> cd quiet-bamboo &amp;&amp; bun dev (or bun ship)</span></div>`, "seal"],
             ],
         },
         {
             command: "bun ship",
             rows: [
-                ["home-clack-brand", `${glyph("elbow")}<strong>渋み&nbsp; ship</strong>`, "shipStart"],
-                ok("1 commit ready to push", null, [["Fetching origin/main", 600, "fetch"]]),
+                ["home-clack-brand", `${glyph("elbow")}<strong>渋み&nbsp; ship</strong>`],
+                ok("1 commit ready to push", "commitReady", [["Fetching origin/main", 500, "fetch"]]),
                 ok("test passed", "passed", [["Running bun run test", 550, "test"]]),
-                ok("check passed", "passed", [["Running bun run check", 550, "check"]]),
+                ok("check passed", "checked", [["Running bun run check", 500, "check"]]),
                 ok("Built and uploaded a1b2c3d (45 MiB, 7818747847bb)", null, [
-                    ["Building linux/amd64 image from a1b2c3d", 1000, "buildImage"],
+                    ["Building linux/amd64 image from a1b2c3d", 950, "buildImage"],
                     ["Packing image for SSH upload", 700, "pack"],
-                    ["Uploading image to deploy@example-vps", 1300, "upload"],
+                    ["Uploading image to deploy@example-vps", 1200, "upload"],
                 ]),
-                ok("Pushed main to origin", "pushed"),
+                ok("Pushed main to origin"),
                 ok("Deployment complete", null, [
-                    ["Waiting for deployment", 500, "waiting"],
-                    ["preflight…", 450, "preflight"],
-                    ["image…", 550, "verifyImage"],
-                    ["health…", 650, "land"],
+                    ["Waiting for deployment", 450],
+                    ["preflight…", 400],
+                    ["image…", 450],
+                    ["health…", 700, "land"],
                 ]),
                 ["home-clack-done", `${glyph("elbow")}<div><strong>Shipped in 15 seconds <span class="cli-muted">(--rollback if needed)</span></strong><span class="home-clack-next">https://example.com</span></div>`, "live"],
             ],
@@ -63,6 +66,25 @@
 
     const wait = (ms) => new Promise((resolve) => setTimeout(resolve, reduced ? 0 : ms));
     const beat = (name) => name && scene?.beats[name]?.();
+
+    function waitForShip(ms, alive) {
+        if (reduced || !shipNow) return wait(ms);
+        return new Promise((resolve) => {
+            let done = false;
+            const finish = () => {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                shipNow.removeEventListener("click", finish);
+                shipNow.classList.remove("is-ready");
+                resolve();
+            };
+            const timer = setTimeout(finish, ms);
+            shipNow.addEventListener("click", finish, { once: true });
+            if (alive()) shipNow.classList.add("is-ready");
+            else finish();
+        });
+    }
 
     function railTo(rail, row) {
         const mark = row.querySelector(".home-clack-glyph");
@@ -97,6 +119,7 @@
         const current = ++generation;
         const alive = () => current === generation && cli.isConnected;
         replay.classList.remove("is-ready");
+        shipNow?.classList.remove("is-ready");
         scene?.reset();
         await wait(700);
         for (const [index, act] of acts.entries()) {
@@ -120,9 +143,10 @@
                 out.append(row);
                 requestAnimationFrame(() => row.classList.add("visible"));
                 railTo(rail, row);
-                for (const [text, ms, effect] of steps ?? []) {
+                for (const [text, ms, effect, isHtml] of steps ?? []) {
                     if (!alive()) return;
-                    row.lastChild.textContent = text;
+                    if (isHtml) row.innerHTML = text;
+                    else row.lastChild.textContent = text;
                     beat(effect);
                     await wait(ms);
                 }
@@ -130,7 +154,7 @@
                 beat(effect);
                 await wait(scene && hold ? hold : steps ? 250 : 500);
             }
-            if (index < acts.length - 1) await wait(2400);
+            if (index < acts.length - 1) await waitForShip(5000, alive);
         }
         if (alive()) replay.classList.add("is-ready");
     }

@@ -58,10 +58,13 @@
 
                 <div class="cli-step visible home-clack-row home-clack-done">
                     <svg class="home-clack-glyph"><use href="#home-clack-elbow"/></svg>
-                    <div><strong>Created quiet-bamboo</strong><span class="home-clack-next"><b>Next:</b> cd quiet-bamboo && bun dev</span></div>
+                    <div><strong>Created quiet-bamboo</strong><span class="home-clack-next"><b>Next:</b> cd quiet-bamboo && bun dev (or bun ship)</span></div>
                 </div>
             </div>
-            <button class="hero-replay" type="button" aria-label="Replay terminal animation">{{icon(rotate-cw)}} Replay</button>
+            <div class="hero-actions">
+                <button class="hero-ship-now" type="button">{{icon(rocket)}} Ship it</button>
+                <button class="hero-replay" type="button" aria-label="Replay terminal animation">{{icon(rotate-cw)}} Replay</button>
+            </div>
         </div>
     </div>
 
@@ -70,7 +73,7 @@
     <aside class="name-meaning">
         <span class="name-meaning-seal" aria-hidden="true" lang="ja">渋み</span>
         <p>
-            <span>Shibumi (<span lang="ja">渋み</span>)</span> is a Japanese idea associated with quiet, understated beauty. Here it means fewer layers and code you can inspect.
+            <span>Shibumi (<span lang="ja">渋み</span>)</span> means quiet, understated craft. Here it means fewer layers and code you can read.
         </p>
     </aside>
 </section>
@@ -79,46 +82,44 @@
     <div class="story-block">
         <p class="story-eyebrow">The bet</p>
         <div class="story-copy">
-            <p>A small website can turn into a framework project before you've written the first page. Shibumi starts with server routes, HTML, and a database when you need one.</p>
-            <p>The generated files include instructions for coding agents: where routes live, which checks to run, and which security rules to preserve. You and your agent work on the same source.</p>
-            <p>Two tools handle creation and deployment.</p>
+            <p>A small site shouldn't turn into a framework upgrade before you write the first page. Shibumi starts with plain routes, HTML, and SQLite when you need a database.</p>
+            <p>Every project also ships an <code>agents.md</code> with the layout, checks, and security rules, so you and your coding agents work from the same source.</p>
         </div>
     </div>
     <div class="story-block">
         <p class="story-eyebrow">Create</p>
         <div class="story-copy">
             <h2>One command, a whole app<span class="dot">.</span></h2>
-            <p><a href="/docs/cli"><strong>create-shibumi</strong></a> writes you a complete Bun app from a short list of curated parts, one library per job: Hono for routes, Alpine for browser behavior, Nanostores when state crosses components, Zod for validation, SQLite and Drizzle when you need data.</p>
-            <p>Three starting points: <a href="/docs/cli/templates/full-stack">full-stack app</a>, <a href="/docs/cli/templates/blog">blog</a>, <a href="/docs/cli/templates/static">static site</a>. Each one gives you source you own, a deploy script, and an <code>agents.md</code> with the house rules. Full-stack includes app tests and container files. Blog and static generate their container files during <code>bun ship:setup</code>.</p>
-            <p>Got a site already? Run <code>bun create shibumi .</code> in it. The CLI detects your build directory and adds the deploy script and container files. Your application source stays in place.</p>
+            <p><a href="/docs/cli"><strong>create-shibumi</strong></a> scaffolds a Bun project with one library per job: Hono for routes, Alpine for browser interactions, Nanostores for shared state, Zod for validation, and SQLite with Drizzle for data.</p>
+            <p>Pick a <a href="/docs/cli/templates/full-stack">full-stack app</a>, <a href="/docs/cli/templates/blog">blog</a>, or <a href="/docs/cli/templates/static">static site</a>. Full-stack includes app tests and container files; blog and static generate container files when you run <code>bun ship:setup</code>.</p>
+            <p>Already have a project? Run <code>bun create shibumi .</code> inside it to add deployment without touching your source.</p>
         </div>
     </div>
     <div class="story-block">
         <p class="story-eyebrow">Extensions</p>
         <div class="story-copy">
             <h2>Features as source, in your repo<span class="dot">.</span></h2>
-            <p>In a full-stack project, run <code>bun shi add auth</code> to copy the implementation, migrations, tests, and <code>agents/auth.md</code> into your repo. The installer adds the dependencies the feature needs. Email, uploads, and an admin panel install the same way, each with its own agent instructions. Auth and uploads add APIs; you build the login and upload screens your app needs. <a href="/docs/cli/extensions">Extensions docs</a>.</p>
+            <p>Run <code>bun shi add auth</code> in a full-stack project to copy routes, migrations, tests, and <code>agents/auth.md</code> straight into your repo. Email, uploads, and an admin panel install the same way. Auth and uploads add APIs; you build the UI you want. <a href="/docs/cli/extensions">Extensions docs</a>.</p>
         </div>
     </div>
     <div class="story-block">
         <p class="story-eyebrow">Ship</p>
         <div class="story-copy">
             <h2>A server you own<span class="dot">.</span></h2>
-            <p><a href="https://server.shibumistack.dev"><strong>shibumi-server</strong></a> runs registered apps in rootless Podman on your Linux VPS or homelab. <code>bun ship</code> builds committed code with Docker on your computer and uploads the image over SSH. The server verifies it against the pushed commit, starts it behind Caddy, and restores the previous image if startup or health checks fail. The default rollback window is 12 hours. Recovery can interrupt requests, and image rollback does not undo database changes. Server costs depend on the provider and the apps you run.</p>
-            <p>From your project root, run <code>bun ship:setup</code>. It detects the Compose service and health path and registers the app over SSH, rather than asking you to match those settings by hand.</p>
+            <p><a href="https://server.shibumistack.dev"><strong>shibumi-server</strong></a> runs your apps in rootless Podman behind Caddy on a Linux VPS or homelab. Run <code>bun ship:setup</code> once to register the app over SSH, then <code>bun ship</code> to build locally with Docker, upload the image, verify it against your Git commit, and swap the container. If health checks fail, it rolls back to the previous image automatically.</p>
         </div>
     </div>
     <div class="story-block">
         <p class="story-eyebrow">On the side</p>
         <div class="story-copy">
             <h2>Forms, for any static site<span class="dot">.</span></h2>
-            <p><a href="/forms"><strong>Shibumi Forms</strong></a> is its own thing, and it works on any static site, whoever built it. Point a plain HTML form at one URL and the submissions start arriving, no client JavaScript involved. You read them in the browser and export CSV. The hosted pre-alpha is running now, and the Bun, Hono, and SQLite source is there if you'd rather run it yourself.</p>
+            <p><a href="/forms"><strong>Shibumi Forms</strong></a> works on any static site, Shibumi or not. Point a plain HTML form at one URL, review submissions in the browser, and export CSV with no client JavaScript. Use the hosted pre-alpha or self-host the Bun, Hono, and SQLite source.</p>
         </div>
     </div>
     <div class="story-block">
         <p class="story-eyebrow">Try it</p>
         <div class="story-copy">
-            <p class="story-cta">Give it a shot: <button class="linklike" type="button" data-dialog="install-dialog">create a project</button>, <a href="https://github.com/shibumistack">star it on GitHub</a>, or <a href="/getnotified">get release updates</a>.</p>
+            <p class="story-cta">Ready to try it? <button class="linklike" type="button" data-dialog="install-dialog">Create a project</button>, <a href="https://github.com/shibumistack">star it on GitHub</a>, or <a href="/getnotified">get release updates</a>.</p>
         </div>
     </div>
 </section>
