@@ -3,95 +3,61 @@
   <h1>shibumistack.dev</h1>
 </div>
 
-> Generate web projects with source, tests, agent instructions, and deployment config in the repository.
-
-Shibumi Stack uses Bun, Hono, Zod, Drizzle, SQLite, Alpine, and optional Nanostores.
+> Website, documentation, and Ship client distribution point for Shibumi Stack.
 
 ## Run locally
 
-Requires Bun 1.4.4 or newer and Git. Docker is needed for shipping, not local development.
+Requires **Bun 1.4.4 or newer** and Git. Docker is only required for `bun ship`, not local development.
 
 ```sh
 bun install
 bun dev
 ```
 
-Open URL printed by `bun dev` (currently <http://localhost:9002/> from `shibumi-server.json`).
+Open the URL printed by `bun dev` (configured as port `9002` in `shibumi-server.json`).
 
-## Useful commands
+## Commands
 
-```sh
-bun start        # run dynamic development server
-bun run build    # render complete static site to dist/
-bun test         # run route and static artifact tests
-bun check        # TypeScript check
-bun ship         # build static image, upload, push if needed, and deploy
-bun ship -y      # prompt-free agent run; Bun needs no -- separator
-bun ship:setup   # review or change deploy setup without pushing
-bun ship:update  # update only owned ship client source
-```
+| Command | Action |
+| --- | --- |
+| `bun dev` | Run the hot-reloading development server on the configured port |
+| `bun start` | Run the dynamic server without hot reload |
+| `bun run build` | Render all static routes and copy assets to `dist/` |
+| `bun run test` | Run route and static artifact tests |
+| `bun run check` | Run Bun's built-in TypeScript checker |
+| `bun ship` | Build static image, upload over SSH, push Git, and deploy |
+| `bun ship -y` | Non-interactive deploy for scripts and agents |
+| `bun ship:setup` | Refresh deployment config |
+| `bun ship:update` | Update `scripts/ship.ts` to the latest reviewed source |
 
-## Project structure
+## Project layout
 
-- `src/layout.html` is the document shell.
-- `src/pages/` contains page bodies plus optional page CSS and JS.
-- `src/parts/` contains shared fragments such as nav, footer, and metadata.
-- `src/icons/` contains SVG icons inlined with `{{icon(name)}}`.
-- `src/content/` contains Markdown alternates and Markdown-only pages.
-- `public/main.js` is the shared browser entrypoint.
-- Static assets live in `public/`.
-- `bun run build` renders every known route and copies assets to `dist/`.
+- `src/layout.html`: document shell.
+- `src/pages/`: page templates plus optional page CSS and JS.
+- `src/parts/`: shared fragments (nav, footer, metadata, install dialog).
+- `src/icons/`: SVG icons inlined with `{{icon(name)}}`.
+- `src/content/`: Markdown sources for docs, blog posts, and Markdown alternates.
+- `public/`: static assets, shared CSS/JS (`shibumi.css`, `shared.css`, `main.js`), and versioned Ship client assets (`public/ship/`).
 
 ## Routing
 
-- `/` maps to the `index` page.
-- One-segment routes such as `/brand`, `/forms`, `/server`, `/ship`, and `/building` are discovered
-  from `src/pages/{page}.html` and optional `src/content/{page}.md`.
-- `/docs` and nested `/docs/*` routes use a shared documentation shell with Markdown sources under `src/content/docs/`; `/docs/decisions` retains original technical-decision content.
-- Markdown-only pages such as `/dx` serve Markdown directly.
-- Development rendering supports `Accept: text/markdown`; static production exposes the same sources through explicit Markdown paths.
-- Direct Markdown links such as `/docs.md` and `/README.md` are served inline as plain text.
+- `/` renders the homepage (`src/pages/index.html` and `src/content/index.md`).
+- Single-segment routes (`/brand`, `/forms`, `/server`, `/ship`, `/building`, `/getnotified`) are discovered from `src/pages/{page}.html` and optional `src/content/{page}.md`.
+- `/docs` and `/docs/*` render Markdown from `src/content/docs/` inside the shared docs shell.
+- `/blog` and `/blog/*` render posts from `src/content/blog/`.
+- Markdown-only routes such as `/dx` serve Markdown directly.
+- Development supports `Accept: text/markdown`; production exposes direct `.md` paths (for example `/docs/index.md`, `/README.md`) inline as `text/plain`.
 
 ## Deployment
 
-Local prebuilt shipping needs Docker CLI, Compose, Buildx, and a running container engine.
+Production runs a `scratch` container with a static BusyBox binary and the generated `dist/` folder. Host Caddy handles HTTPS, compression, headers, and routing.
 
-On macOS, Colima is one option:
+Local builds require Docker CLI, Compose, and Buildx connected to a running container engine (Kiri, Colima, OrbStack, or Podman on macOS; Docker Engine on Linux; WSL2 on Windows). See [Connect project](https://shibumistack.dev/docs/server/ship#local-build-requirements) and [Ship troubleshooting](https://shibumistack.dev/docs/ship/troubleshooting#docker-engine).
 
-```sh
-brew install colima docker docker-compose docker-buildx
-colima start
-```
+## Related repositories
 
-On Linux, install Docker Engine, the Compose plugin, and Buildx using the [Docker installation instructions](https://docs.docker.com/engine/install/) for your distribution, then start the engine.
+- [`create-shibumi`](https://github.com/shibumistack/create-shibumi): project generator and bundled source extensions (`auth`, `email`, `uploads`, `admin`).
+- [`shibumi-server`](https://github.com/shibumistack/shibumi-server): rootless Podman + Caddy deployment receiver for Linux VPS and homelab hosts.
+- [`shibumi-forms`](https://github.com/bitbonsai/shibumi-forms): standalone HTML form backend for static sites.
 
-Verify all three commands in the same terminal where you will run `bun ship`:
-
-```sh
-docker info
-docker compose version
-docker buildx version
-```
-
-`bun ship` checks these tools before tests or confirmation. When Docker config names an unavailable credential helper, Ship offers to remove only stale helper references after saving a mode-`0600` backup. Declining prints manual recovery steps.
-
-Production runs a scratch container containing only a static BusyBox binary and generated `dist/`. Host Caddy owns HTTPS, compression, headers, and public routing. Shibumi retains image identity, health checks, and rollback without shipping Bun or application dependencies in the runtime image.
-
-## Stack
-
-- **Bun**: development runtime, build tool, test runner, package manager
-- **Hono**: routes, middleware, and static serving
-- **Zod**: planned validation at input boundaries
-- **Drizzle**: planned schema, queries, and migrations
-- **SQLite**: planned local durable storage
-- **Alpine**: planned component-local interactivity
-- **Nanostores**: planned shared browser state
-
-## Related projects
-
-- [`Shibumi Forms`](https://shibumistack.dev/forms) is open-source form collection for static sites. Hosted pre-alpha and self-hosted source are available.
-- [`shibumi-server`](https://shibumistack.dev/server) deploys apps with rootless Podman behind Caddy. Ship builds exact commit images locally, uploads them over SSH, and requests deployment over SSH by default; push-to-deploy webhooks are optional. The server checks image identity and available memory/disk before replacement, then checks the new container's health. Instance configuration and secrets stay on the server.
-
-## Status
-
-`create-shibumi`, bundled extensions, Forms, Server, and Ship are available: <https://shibumistack.dev>
+Live site and docs: <https://shibumistack.dev>
