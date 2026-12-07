@@ -1,11 +1,11 @@
 ---
-title: Eighteen apps on one small server
+title: 18 apps on one small server
 date: 2026-12-06
 excerpt: Four months after the prompt purge, one €7/month server is running 18 healthy apps on 1.4 GiB of RAM. Here is what changed in Shibumi and why it became my default way to start anything.
 image: /blog/18-apps.jpg
 ---
 
-# Eighteen apps on one small server
+# 18 apps on one small server
 
 I checked `alpha`, my Hetzner VPS for creative endeavours, this evening before sitting down to write this.
 
