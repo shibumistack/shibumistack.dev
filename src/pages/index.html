@@ -6,69 +6,84 @@
             >
         </h1>
         <p class="dek">Start a Bun app, blog, or static site. The code is yours and it runs on your Linux server.</p>
-        <p class="hero-note"><a href="/docs">Follow the quick start</a>. Bun 1.4.4+ required; no VPS needed to try it.</p>
-
-        <div class="cli" id="install" aria-label="Shibumi CLI demo">
-            <div class="install-command">
-                <span class="prompt-mark">›</span>
-                <code
-                    ><span id="typed">bun create shibumi@latest</span
-                    ><span class="typing-cursor" id="cursor"></span
-                ></code>
-            </div>
-
-            <svg class="home-clack-symbols" aria-hidden="true">
-                <defs>
-                    <symbol id="home-clack-elbow" viewBox="0 0 16 20"><path d="M8 10h8"/></symbol>
-                    <symbol id="home-clack-diamond" viewBox="0 0 16 20"><path d="m8 4 6 6-6 6-6-6Z"/></symbol>
-                    <symbol id="home-clack-circle" viewBox="0 0 16 20"><circle cx="8" cy="10" r="5"/></symbol>
-                </defs>
-            </svg>
-            <div class="cli-output home-clack-output">
-                <span class="home-clack-rail" aria-hidden="true"></span>
-                <div class="cli-step visible home-clack-row home-clack-brand">
-                    <svg class="home-clack-glyph"><use href="#home-clack-elbow"/></svg>
-                    <strong>渋み&nbsp; shibumi</strong>
-                </div>
-
-                <div class="cli-step visible home-clack-row home-clack-prompt">
-                    <svg class="home-clack-glyph home-clack-submit"><use href="#home-clack-diamond"/></svg>
-                    <div><div class="cli-question">Project name?</div><div class="cli-muted cli-option">quiet-bamboo</div></div>
-                </div>
-
-                <div class="cli-step visible home-clack-row home-clack-prompt home-clack-select">
-                    <svg class="home-clack-glyph home-clack-active home-clack-filled"><use href="#home-clack-diamond"/></svg>
-                    <div>
-                        <div class="cli-question">What are you shipping?</div>
-                        <div class="cli-selected cli-option"><span class="cli-dot">●</span> Bun full-stack app (recommended)</div>
-                        <div class="cli-muted cli-option">○ Blog with RSS, sitemap, SEO</div>
-                        <div class="cli-muted cli-option">○ Static site: any framework's output</div>
-                    </div>
-                </div>
-
-                <div class="cli-step visible home-clack-row home-clack-prompt">
-                    <svg class="home-clack-glyph home-clack-submit"><use href="#home-clack-diamond"/></svg>
-                    <div><div class="cli-question">Deploy to a VPS now?</div><div class="cli-selected cli-option"><span class="cli-dot">●</span> Later</div></div>
-                </div>
-
-                <div class="cli-step visible home-clack-row">
-                    <svg class="home-clack-glyph home-clack-info home-clack-filled"><use href="#home-clack-circle"/></svg>
-                    <div class="cli-muted">Template copied, dependencies installed, deploy script added (scripts/ship.ts)</div>
-                </div>
-
-                <div class="cli-step visible home-clack-row home-clack-done">
-                    <svg class="home-clack-glyph"><use href="#home-clack-elbow"/></svg>
-                    <div><strong>Created quiet-bamboo</strong><span class="home-clack-next"><b>Next:</b> cd quiet-bamboo && bun dev (or bun ship)</span></div>
-                </div>
-            </div>
-            <div class="hero-actions">
-                <button class="hero-ship-now" type="button">{{icon(rocket)}} Ship it</button>
-                <button class="hero-replay" type="button" aria-label="Replay terminal animation">{{icon(rotate-cw)}} Replay</button>
-            </div>
-        </div>
+        <p class="hero-note">Bun 1.4.4+ required; no VPS needed to try it.</p>
     </div>
 
-    <div class="hero-stage" aria-hidden="true"><canvas></canvas></div>
+    <div class="cli" id="install" aria-label="Shibumi CLI demo">
+        <div class="install-command">
+            <span class="prompt-mark">›</span>
+            <code
+                ><span id="typed">bun create shibumi@latest</span
+                ><span class="typing-cursor" id="cursor"></span
+            ></code>
+        </div>
+
+        <svg class="home-clack-symbols" aria-hidden="true">
+            <defs>
+                <symbol id="home-clack-elbow" viewBox="0 0 16 20"><path d="M8 10h8"/></symbol>
+                <symbol id="home-clack-diamond" viewBox="0 0 16 20"><path d="m8 4 6 6-6 6-6-6Z"/></symbol>
+                <symbol id="home-clack-check" viewBox="0 0 16 20"><circle cx="8" cy="10" r="6.2"/><path d="M5.2 10.3l2 2 3.7-4.3"/></symbol>
+            </defs>
+        </svg>
+        <div class="cli-output home-clack-output">
+            <span class="home-clack-rail" aria-hidden="true"></span>
+            <div class="cli-step visible home-clack-row home-clack-brand">
+                <svg class="home-clack-glyph"><use href="#home-clack-elbow"/></svg>
+                <strong>渋み shibumi</strong>
+            </div>
+
+            <div class="cli-step visible home-clack-row home-clack-prompt">
+                <svg class="home-clack-glyph home-clack-submit"><use href="#home-clack-diamond"/></svg>
+                <div><div class="cli-question">Project name?</div><div class="cli-muted cli-option">quiet-bamboo</div></div>
+            </div>
+
+            <div class="cli-step visible home-clack-row home-clack-prompt home-clack-select">
+                <svg class="home-clack-glyph home-clack-active home-clack-filled"><use href="#home-clack-diamond"/></svg>
+                <div>
+                    <div class="cli-question">What are you shipping?</div>
+                    <div class="cli-selected cli-option"><span class="cli-dot">●</span> Bun full-stack app (recommended)</div>
+                    <div class="cli-muted cli-option">○ Blog with RSS, sitemap, SEO</div>
+                    <div class="cli-muted cli-option">○ Static site: any framework's output</div>
+                </div>
+            </div>
+
+            <div class="cli-step visible home-clack-row home-clack-prompt">
+                <svg class="home-clack-glyph home-clack-submit"><use href="#home-clack-diamond"/></svg>
+                <div><div class="cli-question">Deploy to a VPS now?</div><div class="cli-selected cli-option"><span class="cli-dot">●</span> Later</div></div>
+            </div>
+
+            <div class="cli-step visible home-clack-row demo-created">
+                <svg class="home-clack-glyph home-clack-submit"><use href="#home-clack-diamond"/></svg>
+                <div class="demo-done">Created quiet-bamboo</div>
+            </div>
+            <div class="cli-step visible home-clack-row demo-receipt">
+                <svg class="home-clack-glyph home-clack-submit home-clack-filled"><use href="#home-clack-diamond"/></svg>
+                <div>Template copied</div>
+            </div>
+            <div class="cli-step visible home-clack-row demo-receipt">
+                <svg class="home-clack-glyph home-clack-submit home-clack-filled"><use href="#home-clack-diamond"/></svg>
+                <div>Git initialized</div>
+            </div>
+            <div class="cli-step visible home-clack-row demo-receipt">
+                <svg class="home-clack-glyph home-clack-submit home-clack-filled"><use href="#home-clack-diamond"/></svg>
+                <div>Dependencies installed</div>
+            </div>
+            <div class="cli-step visible home-clack-row demo-receipt">
+                <svg class="home-clack-glyph home-clack-submit home-clack-filled"><use href="#home-clack-diamond"/></svg>
+                <div>Deploy script added (scripts/ship.ts)</div>
+            </div>
+
+            <div class="cli-step visible home-clack-row home-clack-done demo-outro">
+                <svg class="home-clack-glyph"><use href="#home-clack-elbow"/></svg>
+                <div><b>Next:</b> cd quiet-bamboo &amp;&amp; bun dev</div>
+            </div>
+        </div>
+        <div class="hero-actions">
+            <button class="hero-ship-now" type="button">{{icon(rocket)}} Next: bun ship</button>
+            <button class="hero-replay" type="button" aria-label="Replay terminal animation">{{icon(rotate-cw)}} Replay</button>
+            <a class="hero-more" href="/docs">Quick start: do this yourself →</a>
+        </div>
+    </div>
 
     <aside class="name-meaning">
         <span class="name-meaning-seal" aria-hidden="true" lang="ja">渋み</span>
