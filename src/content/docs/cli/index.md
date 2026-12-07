@@ -1,12 +1,17 @@
 # create-shibumi CLI
 
-`create-shibumi` scaffolds a Bun project that runs locally and deploys to a Linux VPS with `shibumi-server`. Start with the [quick start](/docs) if you just want to run an app; use this page for flags, templates, and adopting existing projects.
+Reference for `create-shibumi`: commands, flags, existing-project adoption rules, templates, and local checks. For a guided first run, follow the [quick start](/docs).
 
-Requires **Bun 1.4.4 or newer** and Git. Run `bun upgrade` if you are on an older version.
+Requires **Bun 1.4.4 or newer** and Git.
 
-## Create a project
+## Usage
 
-Three questions, then your project is ready:
+```sh
+bun create shibumi@latest <project-name> [options]
+bun create shibumi . [options]
+```
+
+Interactive run:
 
 ```clack
 bun create shibumi@latest my-app
@@ -26,24 +31,27 @@ info|Next: cd quiet-bamboo, bun dev, and bun ship:setup when you're ready
 outro|Docs: https://shibumistack.dev/docs
 ```
 
-Pick **Yes** on the deploy question to run `bun ship:setup` right away, or **Later** to work locally first.
-
-To skip the prompts:
+Non-interactive example:
 
 ```sh
 bun create shibumi@latest my-app --template full-stack --yes
 ```
 
-Flags:
+## Options
 
-- `--template full-stack | blog | static`
-- `--yes` to accept defaults
-- `--no-git` to skip `git init`
-- `--no-install` to skip `bun install`
+| Flag | Description |
+| --- | --- |
+| `--template <name>` | Select template: `full-stack`, `blog`, or `static`. |
+| `--yes` | Accept defaults without prompting. |
+| `--no-git` | Skip `git init`. |
+| `--no-install` | Skip `bun install`. |
+| `--spa` | For adopted static sites, serve `index.html` for unknown routes (default returns 404). |
+
+`create-shibumi` never commits files and never overwrites an existing target directory.
 
 ## Add deployment to an existing project
 
-Pass `.` instead of a project name to add Ship to an existing directory. Your files stay untouched except `package.json`, which gets the `ship*` scripts and `@clack/prompts` as a dev dependency.
+Passing `.` as the target adds Ship to the current directory without modifying application source. It updates `package.json` with `ship*` scripts and `@clack/prompts` as a dev dependency, and writes `scripts/ship.ts`, `Dockerfile`, `compose.yaml`, and `.dockerignore`.
 
 ```clack
 bun create shibumi .
@@ -62,7 +70,9 @@ info|Deployments serve dist/. Review the generated Dockerfile and compose.yaml.
 outro|Docs: https://shibumistack.dev/docs
 ```
 
-Shibumi detects the build output folder from your dependencies and config files (framework signals take priority over folders on disk):
+### Build directory detection
+
+Framework signals take priority over folders on disk:
 
 | Signal | Output directory |
 | --- | --- |
@@ -73,55 +83,31 @@ Shibumi detects the build output folder from your dependencies and config files 
 | Existing `dist`, `_site`, `out`, or `build` folder | That folder |
 | Existing `public` folder | `public` |
 
-Choose **Somewhere else** if your output folder is not in that table. Pass `--spa` if unknown routes should fall back to `index.html`; by default they return 404.
+Choose **Somewhere else** if the output directory is not listed.
 
-Adopting stops in three cases instead of guessing:
+### Stop conditions
 
-- **You already have a `Dockerfile` or `compose.yaml`.** Remove or rename them if you want Shibumi to generate new ones.
-- **Your `package.json` has a `start` script.** That means it is a server app. Run `bun ship:setup` instead, or `bun ship:setup --static --output-dir <dir>` to deploy a static build from it.
-- **`index.html` is at the repo root with no build folder.** Static images serve one folder, not the whole repo. Move your site into `public/` (`mkdir public && git mv index.html public/`) and run `bun create shibumi .` again.
+Adoption stops instead of guessing in three cases:
 
-If your project has no `build` script, commit the output folder so the shipped image matches the Git commit the server verifies.
+- **Existing `Dockerfile` or `compose.yaml`:** remove or rename them before generating replacements.
+- **`start` script in `package.json`:** indicates a server app. Run `bun ship:setup` directly, or `bun ship:setup --static --output-dir <dir>` to deploy a static build from it.
+- **`index.html` at the repository root with no build folder:** static images serve one directory, not the whole repository. Move the site into `public/` (`mkdir public && git mv index.html public/`) and rerun `bun create shibumi .`.
 
-## What every template includes
-
-Generated projects use their libraries directly with no Shibumi runtime. Each one includes:
-
-- `agents.md` with project rules for coding agents
-- `scripts/ship.ts` and package scripts for dev, setup, status, logs, and deploys
-- Loopback-only Compose config with resource limits and a health check (included in full-stack, generated on setup for blog and static)
-
-`create-shibumi` never commits your files or overwrites an existing folder.
+When no `build` script exists, commit the output directory so the shipped image matches the verified Git commit.
 
 ## Full-stack SQLite
 
-The [full-stack template](/docs/cli/templates/full-stack) ships Bun, Hono, Alpine, Zod, Drizzle, and SQLite stored on a persistent `/data` volume (WAL mode, foreign keys, busy timeout). It includes tracked migrations, pre-migration backups, backup/restore scripts, app tests, and TypeScript checks.
-
-> **Note:** `bun ship --rollback` swaps the container image, not the database. Keep schema changes backward-compatible and use the backup/restore scripts for data recovery.
-
-Auth and uploads extensions add APIs, not login or upload pages.
+The [full-stack template](/docs/cli/templates/full-stack) includes Bun, Hono, Alpine, Zod, Drizzle, SQLite on `/data` (WAL mode, foreign keys, busy timeout), migrations, backup and restore scripts, app tests, container files, `agents.md`, and `scripts/ship.ts`. Supports [`bun shi` extensions](/docs/cli/extensions).
 
 ## Blog
 
-The [blog template](/docs/cli/templates/blog) uses the same Bun + Hono Markdown renderer as this site. It includes Markdown posts, RSS, a sitemap, SEO meta tags, and `llms.txt`. It builds to `dist/` and deploys as a static site.
+The [blog template](/docs/cli/templates/blog) includes the Bun + Hono Markdown renderer, RSS, sitemap, SEO meta tags, `llms.txt`, `agents.md`, and `scripts/ship.ts`. Builds to `dist/` and deploys as a static site.
 
 ## Static sites
 
-The [static template](/docs/cli/templates/static) serves plain files from `public/` in a tiny BusyBox image. No build step, no JS runtime.
+The [static template](/docs/cli/templates/static) serves plain files from `public/` in a BusyBox image with no build step and no JS runtime. Includes `agents.md` and `scripts/ship.ts`.
 
-For any static project, the build folder must stay inside the repo and contain `index.html`. Normal `404.html` handling is the default; SPA fallback is opt-in with `--spa`.
-
-## Extensions
-
-Full-stack projects include `bun shi` to copy bundled feature source into your repo:
-
-```sh
-bun shi add auth
-```
-
-It previews every file and edit before writing, stops on conflicts, and adds a guide under `agents/`. Auth and uploads require the full-stack database; uploads also requires auth. See [Extensions](/docs/cli/extensions).
-
-## Checks per template
+## Local checks by template
 
 | Template | Install | Local checks | Build |
 | --- | --- | --- | --- |
@@ -129,10 +115,10 @@ It previews every file and edit before writing, stops on conflicts, and adds a g
 | Blog | `bun install --frozen-lockfile` | `bun run check` | `bun run build` |
 | Static | `bun install --frozen-lockfile` | None (plain files) | None |
 
-Running `bun test` in a project tests the app locally; it does not deploy to a server.
+Running `bun test` tests the application locally; it does not deploy to a server.
 
 ## Planned
 
-Cloudflare, Vercel, Fly.io, background jobs, payments, and a public extension registry are planned but not shipped yet.
+Cloudflare, Vercel, Fly.io, background jobs, payments, and a public extension registry are not shipped yet.
 
 For server-side commands, see [Server commands](/docs/reference/server-commands).

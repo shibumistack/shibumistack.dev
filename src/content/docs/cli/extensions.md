@@ -1,57 +1,61 @@
 # Extensions
 
-Extensions copy feature code straight into your Shibumi project. You own the routes, migrations, tests, and config, and can edit or remove them anytime.
+This guide shows how to add and remove bundled extensions with `bun shi`, followed by a reference for each extension. Extensions copy source files directly into your repository; you own every route, migration, test, and config file.
 
-## Commands
+## Add or remove an extension
 
 ```sh
-bun shi list            # show installed and available extensions
-bun shi add <name>      # preview changes, then install
-bun shi add <name> --dry-run
-bun shi remove <name>   # remove installed files and revert edits
+bun shi list                   # list installed and available extensions
+bun shi add <name>             # preview changes, then install
+bun shi add <name> --dry-run   # preview without writing
+bun shi remove <name>          # remove files and revert edits
 ```
 
-`bun shi add` previews every new file, edit, env var, migration, and `agents.md` update before writing. If a target file already exists, it stops instead of overwriting. Running it twice will not duplicate code.
+`bun shibumi` is an alias for `bun shi`.
 
-`bun shi remove` deletes the installed files and reverses edits, but never drops database tables. `bun shibumi` is an alias for `bun shi`.
+- `bun shi add` previews every new file, hook edit, environment variable, migration, and `agents.md` update before writing. It stops if a target file already exists and never duplicates code on repeat runs.
+- `bun shi remove` deletes installed files, reverts untouched hook edits, and removes the unedited `agents.md` section. It never drops database tables.
 
-## Available extensions
+## Bundled extensions
 
-### Auth
+### `auth`
 
-Cookie sessions with password and email login-link sign-in. Uses `Bun.password` hashing, sha256-hashed tokens, CSRF checks, rate limiting, and a bot honeypot. Adds `users`, `sessions`, and `login_tokens` tables through your project's migration stream.
+- **Provides:** cookie sessions with password and email login-link sign-in (`Bun.password` hashing, SHA-256 hashed tokens, CSRF checks, rate limiting, bot honeypot). Adds API routes, not ready-made login pages.
+- **Database:** adds `users`, `sessions`, and `login_tokens` tables through your project's migration stream.
+- **Requires:** full-stack database.
 
-Adds API routes, not ready-made login pages. Requires the full-stack database.
+### `email`
 
-### Email
+- **Provides:** [Resend](https://resend.com) send helper using `fetch`, env validation, HTML-escaping templates, webhook signature verification, and tests.
+- **Database:** none.
+- **Requires:** none.
 
-A [Resend](https://resend.com) send helper using plain `fetch`, with env validation, HTML-escaping templates, webhook signature checks, and tests. Adds no database tables.
+### `uploads`
 
-### Uploads
+- **Provides:** authenticated file uploads validated by magic bytes (PNG, JPEG, GIF, WebP, PDF), stored by SHA-256 hash on the persistent volume, served only to their owner with forced download. Adds API routes, not upload UI.
+- **Config:** `src/config/uploads.yaml` (size limits, per-user quotas, rate limits; default 5 MiB per file).
+- **Database:** adds upload metadata through your project's migration stream.
+- **Requires:** `auth` and full-stack database.
 
-Authenticated file uploads checked by magic bytes (PNG, JPEG, GIF, WebP, PDF), not filename or `Content-Type`. Files are stored by sha256 hash on the persistent volume, served only to their owner, and forced to download. Size limits, per-user quotas, and rate limits live in `src/config/uploads.yaml` (default 5 MiB per file).
+### `admin`
 
-Adds API routes, not upload UI. Requires `auth` and the full-stack database.
+- **Provides:** server-rendered panel at `/admin` to list and delete users with session and upload counts. Access is gated by `ADMIN_EMAILS`; `auth` blocks those addresses from self-service sign-up.
+- **Database:** none.
+- **Requires:** `auth` and full-stack database.
 
-### Admin
+## Config files and agent guides
 
-A server-rendered panel at `/admin` to list and delete users (with session and upload counts). Access is gated by an `ADMIN_EMAILS` env var; `auth` blocks those addresses from self-service sign-up so nobody else can claim them. Adds no database tables. Requires `auth` and the full-stack database.
+Extensions with tunable limits ship a commented YAML file at `src/config/<name>.yaml`. Your app imports it directly so `bun run build` bundles the values into the image. To change a limit, edit the YAML file and run `bun ship`; the loader validates every value at startup and refuses to boot on a typo.
 
-## Config files
+Keep secrets, `ADMIN_EMAILS`, and sender addresses in server environment variables (`bun ship:env set`), never in committed YAML.
 
-Extensions with tunable limits ship a commented YAML file at `src/config/<name>.yaml`. Your app imports it directly so `bun run build` bundles the values into the image. To change a limit, edit the YAML file and run `bun ship`. The loader validates every value at startup and refuses to boot on a typo.
+Each extension also writes `agents/<name>.md` and merges a marked section into your root `agents.md`.
 
-Keep secrets, admin emails, and sender addresses in server environment variables (`bun ship:env set`), never in committed YAML.
+## Manifest and hook format
 
-## Agent guides
+Bundled extensions live inside `create-shibumi` and are embedded in `scripts/shibumi.ts`. Installation requires no network access and runs no lifecycle scripts.
 
-Each extension drops its guide in `agents/<name>.md` and merges a marked section into your root `agents.md`. Removing the extension cleans up that section if it has not been edited.
-
-## How extensions work under the hood
-
-Bundled extensions ship inside `create-shibumi`, embedded in your project's `scripts/shibumi.ts`. Installing touches no network and runs no lifecycle scripts.
-
-Each extension has a `manifest.json`, optional `migration.sql`, `agents/<name>.md`, and source files under `files/`:
+Each extension contains `manifest.json`, an optional `migration.sql`, `agents/<name>.md`, and source files under `files/`:
 
 ```json
 {
@@ -83,4 +87,4 @@ Hooks match exact text (`find`) and either `insert` after it or `replace` it:
 }
 ```
 
-If the anchor text is missing, changed, or appears more than once, installation stops without guessing.
+If the anchor text is missing, modified, or matches more than once, installation stops without guessing.

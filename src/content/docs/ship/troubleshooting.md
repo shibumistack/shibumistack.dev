@@ -1,6 +1,6 @@
 # Ship troubleshooting
 
-When a local tool or server check fails, Ship stops before touching production. Follow the `Next:` hint in the error first.
+This guide shows how to recover from local Docker and container-engine errors when `bun ship` stops. Follow the `Next:` hint in the error first; Ship always halts before touching production.
 
 ## Docker engine
 
@@ -10,32 +10,20 @@ If Ship prints:
 Docker cannot reach your container engine.
 ```
 
-Either your container engine is stopped, or your user lacks permission to talk to the Docker socket.
+Either your container engine is stopped, or your shell session lacks permission to talk to the Docker socket.
 
 ### Restart your container engine
 
-Pick the command for your setup:
+Run the restart command for your engine:
 
-**Kiri:**
-```sh
-kiri engine restart
-```
+- **Kiri:** `kiri engine restart`
+- **Colima:** `colima restart`
+- **Podman machine:** `podman machine restart`
+- **Docker Desktop:** open Docker Desktop, or restart it from its menu if it already shows running (a running VM can still have a stale socket; restarting recreates it without losing images or volumes).
 
-**Colima:**
-```sh
-colima restart
-```
+Verify `docker info` prints both `Client` and `Server` sections, then rerun `bun ship`.
 
-**Podman machine:**
-```sh
-podman machine restart
-```
-
-**Docker Desktop:** open Docker Desktop, or restart it from its menu if it already says running. (A running VM can still have a stale socket; restarting recreates it without losing images or volumes.)
-
-Then verify `docker info` prints both `Client` and `Server` sections, and retry `bun ship`.
-
-### If the socket refuses your user
+### Fix Docker socket permissions
 
 If you see:
 
@@ -43,30 +31,30 @@ If you see:
 permission denied while trying to connect to the Docker API at unix:///var/run/docker.sock
 ```
 
-Your shell session needs the `docker` group. Check if your user is already in it:
+Check whether your user is in the `docker` group:
 
 ```sh
 getent group docker
 ```
 
-- **If you are listed:** your shell started before the group was added. Log out and back in, or run:
+- **If you are listed:** your shell started before the group change took effect. Log out and back in, or open a `docker`-group shell:
 
 ```sh
 newgrp docker                          # interactive shell
 sg docker -c 'bun scripts/ship.ts'     # one-off / scripts / agents
 ```
 
-- **If you are not listed:** add yourself, then log out and back in:
+- **If you are not listed:** add your user to the group, then log out and back in:
 
 ```sh
 sudo usermod -aG docker "$USER"
 ```
 
-Run `docker info` to confirm, then retry `bun ship`.
+Confirm with `docker info`, then rerun `bun ship`.
 
-### If Docker still cannot connect
+### Check active Docker context and env overrides
 
-Check which Docker context or environment override is active:
+If `docker info` still fails, inspect the active context and environment overrides:
 
 ```sh
 docker context ls
@@ -74,6 +62,6 @@ docker context inspect
 env | grep -E '^DOCKER_(HOST|CONTEXT)='
 ```
 
-Fix the selected context or unset the stale `DOCKER_HOST` / `DOCKER_CONTEXT` variable, confirm with `docker info`, and rerun `bun ship`.
+Switch to the working context or unset any stale `DOCKER_HOST` or `DOCKER_CONTEXT` variable, confirm with `docker info`, and rerun `bun ship`.
 
 Current reviewed Ship source: [`ship.ts`](https://shibumistack.dev/ship/latest.ts).

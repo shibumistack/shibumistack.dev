@@ -139,7 +139,7 @@ The installer adds `scripts/ship.ts` and these package entries:
 }
 ```
 
-`bun dev` runs the original development command on the app port from `shibumi-server.json`, or on port `9000` before setup exists. If another process owns that port, Ship shows its PID and command, then asks before sending `SIGTERM`.
+`bun dev` runs the original development command on the app port from `shibumi-server.json`, or on port `9001` before setup exists. If another process owns that port, Ship finds the next free port and lets you switch to it or stop the process holding the original port.
 
 `bun ship:setup` refreshes project config. It keeps whatever trigger the project already recorded, so a project set up before `ship:webhook` existed stays on push-to-deploy until `bun ship:webhook --off` says otherwise. Direct Ship uses prebuilt images and needs no GitHub access at all; push-to-deploy uses server builds and is `bun ship:webhook`'s business.
 
@@ -155,11 +155,12 @@ Source: <https://shibumistack.dev/ship/v52.ts>
 bun ship
 ```
 
-Read current state without deploying:
+Run `bun ship:status` or `bun ship:logs` to read deploy state without deploying (pass `--runtime -f` to stream live container logs):
 
 ```sh
 bun ship:status
 bun ship:logs
+bun ship:logs --runtime -f
 ```
 
 Before tests and builds, Ship compares its mutable latest pointer with immutable reviewed source. It can use a newer reviewed version for this deployment. After success, it updates tracked `scripts/ship.ts` and leaves the edit unstaged. `-y` accepts the update. Network failure keeps the installed client.

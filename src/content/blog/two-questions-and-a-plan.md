@@ -53,7 +53,7 @@ Setup used to ask eleven things. Some were genuine, some were me narrating. Now 
 
 Nothing touches disk before you accept that. Cancelling really does leave the directory as you found it, which is the part that made the plan worth building rather than just printing a summary after the fact.
 
-Two things still ask for themselves, because the plan cannot honestly speak for them. The GitHub sign-in opens a browser. The Caddy cutover moves live traffic. Everything the plan enumerates is covered by the one confirm, and `bun ship:setup --interactive` puts the old gates back if you want to watch each step.
+Two things still ask for themselves, because the plan cannot honestly speak for them. The GitHub sign-in opens a browser. The Caddy cutover moves live traffic. Everything in the plan is covered by the one confirm, and `bun ship:setup --interactive` puts the old gates back if you want to watch each step.
 
 A missing GitHub origin used to be an error with a lecture attached. Setup now offers to create the repository and push it. Private by default, `--public` when you mean it. I removed the visibility question because I have never once wanted the other answer at that moment.
 
@@ -69,7 +69,7 @@ Push-to-deploy is now a command:
 bun ship:webhook
 ```
 
-It installs the hook and switches the committed trigger together, in that order, and takes the hook back down if the switch fails. An active hook therefore always means pushes deploy. `bun ship:webhook --off` reverses both halves. Projects configured before this existed keep the trigger they already have, and running `bun ship:setup` will not quietly change it.
+It installs the hook and switches the committed trigger together, in that order, and takes the hook back down if the switch fails. An active hook always means pushes deploy. `bun ship:webhook --off` reverses both halves. Projects configured before this existed keep the trigger they already have, and running `bun ship:setup` will not change it behind your back.
 
 ## Bring your own project
 
@@ -85,7 +85,7 @@ Swapping the repository behind a live domain took me a sudo remove, a re-add, an
 shis set-repository example.com github:owner/new-repository
 ```
 
-The old checkout moves to `.bak`, the new repository is cloned in its place, and the Compose path is re-detected in the new tree rather than assumed from the old one. `shis add` makes the same offer when it finds a checkout whose origin points somewhere unexpected, instead of the dead-end error it used to print. `shis remove` now says out loud what it kept, since a preserved checkout is exactly the thing that surprises you an hour later when you re-add under a different repository.
+The old checkout moves to `.bak`, the new repository is cloned in its place, and the Compose path is re-detected in the new tree instead of assuming the old one. `shis add` makes the same offer when it finds a checkout whose origin points somewhere unexpected, instead of the dead-end error it used to print. `shis remove` now says out loud what it kept, since a preserved checkout is exactly the thing that surprises you an hour later when you re-add under a different repository.
 
 The installer also puts `shis` on the non-interactive PATH, which is embarrassing to write down. `ssh alpha shis` used to answer "command not found" while the same command worked fine in an interactive shell.
 

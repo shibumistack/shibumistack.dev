@@ -1,29 +1,12 @@
 # Add an app from the server
 
-Use this page if you are registering an app directly on the server. Most people should run `bun ship:setup` from their [local project](/docs/server/ship) instead, which calls this same command over SSH.
+This guide shows how to register an app directly on your Linux host with `shis add`. If you are working from your local project checkout, run `bun ship:setup` via [Connect project](/docs/server/ship) instead; it calls this same flow over SSH.
 
 ## Before setup
 
-- Your repo needs a `compose.yaml` with a loopback health endpoint.
+- Ensure your repository has a tracked `compose.yaml` with a loopback health endpoint.
 - Point your domain's DNS at the server (or proxy it through Cloudflare).
-
-## Preview first
-
-```sh
-shis add example.com --dry-run
-```
-
-Checks DNS, port selection, checkout path, and Caddy without writing files or calling `sudo`.
-
-## Register
-
-```sh
-shis add example.com
-```
-
-Interactive setup asks for the repository and checkout path, picks the first free port above `9000`, and previews the Caddy route.
-
-For **private repositories**, give the server's deploy user non-interactive read access first (either via GitHub CLI or a read-only SSH deploy key):
+- If the repository is private, give the server's deploy user non-interactive read access first (either a read-only SSH deploy key or GitHub CLI):
 
 ```sh
 gh auth login
@@ -31,14 +14,32 @@ gh auth setup-git
 git ls-remote https://github.com/owner/private-repo.git
 ```
 
-Verify `git ls-remote` works as the deploy user before registering.
+Confirm `git ls-remote` succeeds as the deploy user before continuing.
 
-Two safeguards:
+## Preview before writing
 
-- **Existing domains** keep their current Caddy upstream until your first Shibumi deploy passes health checks and you approve cutover.
+To check DNS, port selection, checkout path, and Caddy without modifying files or calling `sudo`:
+
+```sh
+shis add example.com --dry-run
+```
+
+## Register interactively
+
+```sh
+shis add example.com
+```
+
+Setup prompts for the repository and checkout path, picks the first free port above `9000`, and previews the Caddy route.
+
+Two safeguards apply automatically:
+
+- **Existing domains** keep their current Caddy upstream until the first Shibumi deploy passes health checks and you approve cutover.
 - **Conflicting checkout folders** (same path, different Git origin) can be moved to `<checkout>.bak` and cloned fresh. To repoint an already-registered app, use [`shis set-repository`](/docs/server/operations#repoint-an-apps-repository).
 
-## Non-interactive registration
+## Register non-interactively
+
+To script registration:
 
 ```sh
 shis add example.com \
@@ -66,6 +67,6 @@ shis add example.com \
   -- bun test
 ```
 
-Other flags (`--compose-file`, `--compose-command`, `--service`, `--health-path`) are listed in [Server commands](/docs/reference/server-commands).
+For the full list of flags (`--compose-file`, `--compose-command`, `--service`, `--health-path`), see [Server commands](/docs/reference/server-commands).
 
-Rerunning `shis add` with the same settings validates the config and restarts the service without touching Caddy or rotating secrets. Conflicting settings are rejected.
+Rerunning `shis add` with identical settings validates the config and restarts the service without touching Caddy or rotating secrets. Conflicting settings are rejected.

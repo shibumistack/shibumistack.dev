@@ -1,8 +1,10 @@
 # Server operations
 
-Day-to-day `shis` commands on the Linux host.
+This guide covers day-to-day `shis` tasks on the Linux host. For every command and flag, see [Server commands](/docs/reference/server-commands).
 
 ## List registered apps
+
+To inspect every app registered on the server:
 
 ```run
 shis list
@@ -15,7 +17,7 @@ answer|Caddy       managed
 outro|1 app registered
 ```
 
-## Check latest status
+## Check latest deploy status
 
 ```run
 shis status example-com
@@ -25,9 +27,11 @@ info|Stage shipped
 outro|https://example.com
 ```
 
-For scripts: `shis status example-com --commit <full-sha> --json`. For older deploys, see [History and rollback](/docs/server/history-rollback).
+For scripts, pass `--commit <full-sha> --json`. To inspect older deploys, see [History and rollback](/docs/server/history-rollback).
 
 ## Follow service logs
+
+To stream deploy receiver logs from systemd:
 
 ```sh
 journalctl --user -u shibumi-server -f
@@ -35,15 +39,15 @@ journalctl --user -u shibumi-server -f
 
 Logs record deploy stages and results, never webhook payloads or secrets.
 
-## Update shibumi-server
+## Update `shibumi-server`
+
+To install the latest stable release while keeping config and secrets intact:
 
 ```sh
 shis update
 ```
 
-Installs the latest stable release, keeps config and secrets intact, and reloads the systemd service.
-
-If you first installed version 0.10.6 or older, `shis` only lives in `~/.local/bin`, which non-interactive SSH commands can miss. Symlink it once into `/usr/local/bin`:
+If you originally installed version 0.10.6 or older, `shis` only lives in `~/.local/bin`, which non-interactive SSH shells can miss. Symlink it once into `/usr/local/bin`:
 
 ```sh
 ssh -t your-server 'sudo ln -sf ~/.local/bin/shis /usr/local/bin/shis'
@@ -51,29 +55,33 @@ ssh -t your-server 'sudo ln -sf ~/.local/bin/shis /usr/local/bin/shis'
 
 ## Refresh Caddy retry buffering
 
+To add the current 20-second restart retry window to an older managed Caddy route without touching other Caddy config:
+
 ```sh
 shis caddy-refresh <app-id>
 ```
 
-Adds the current 20-second restart retry window to an older managed Caddy route without touching your other Caddy settings.
-
 ## Repoint an app's repository
+
+To move a registered app to a new GitHub repository:
 
 ```sh
 shis set-repository example.com github:owner/new-repository
 ```
 
-Moves the old checkout to `<checkout>.bak`, clones the new repo, re-detects `compose.yaml`, and updates the registration without touching Caddy. If detection fails, it restores the original checkout from `.bak`. (Refuses to run if `<checkout>.bak` already exists.)
+This moves the old checkout to `<checkout>.bak`, clones the new repo, re-detects `compose.yaml`, and updates the registration without touching Caddy. If detection fails, it restores the original checkout from `.bak`. It refuses to run if `<checkout>.bak` already exists.
 
 ## Remove an app
+
+To unregister an app and stop its containers:
 
 ```sh
 shis remove example.com
 ```
 
-Deletes Shibumi config, webhook secret, status/history, managed Caddy route, env store, and app containers. Keeps your Git checkout, volumes, images, and GitHub webhook (and lists them in the output). Removing the last app stops the service.
+This deletes Shibumi config, the webhook secret, status and history files, the managed Caddy route, the env store, and app containers. It keeps your Git checkout, persistent volumes, images, and GitHub webhook (and prints those paths). Removing the last app stops the receiver service.
 
-## Uninstall
+## Uninstall `shibumi-server`
 
 ```sh
 shis uninstall          # removes service, launchers, and releases; keeps config and apps
