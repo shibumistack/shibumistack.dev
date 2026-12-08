@@ -1,10 +1,10 @@
 <section class="notified">
   <p class="notified-kicker">Contact</p>
   <h1>Get in touch<span>.</span></h1>
-  <p>Questions about <code>create-shibumi</code>, <code>shibumi-server</code>, or Shibumi Forms. We read everything and reply when there's something useful to say.</p>
-  <form class="notify-form contact-form" action="https://forms.shibumistack.dev/f/GCq1esxx0z3IMW_l1JnYyhTwmX4lOiTGt1wN_0LCui0" method="post">
+  <p>Bug reports, questions about the stack, or a project you want shipped. It lands in my inbox and I answer.</p>
+  <form class="notify-form notified-form contact-form" action="https://forms.shibumistack.dev/f/GCq1esxx0z3IMW_l1JnYyhTwmX4lOiTGt1wN_0LCui0" method="post">
     <div class="contact-field">
-      <label for="contact-email">Email address</label>
+      <label for="contact-email">Your email</label>
       <div class="notify-form-row">
         <input
           id="contact-email"
@@ -26,7 +26,7 @@
           id="contact-message"
           name="message"
           rows="6"
-          placeholder="What's on your mind?"
+          placeholder="What broke, or what you're trying to build?"
           required
         ></textarea>
       </div>
@@ -35,7 +35,15 @@
       <button type="submit">Send</button>
     </div>
     <input class="notify-honeypot" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-    <p class="notify-fine-print">Powered by <a href="/forms">Shibumi Forms</a>. No newsletters, no tracking.</p>
+    <p class="notify-fine-print">Powered by <a href="/forms">Shibumi Forms</a>. No newsletter, no tracking.</p>
   </form>
-  <p class="contact-sent" hidden>Thanks — your message arrived. We'll reply to the address you gave.</p>
+  <div class="contact-sent" role="status" hidden>
+    <span class="contact-sent-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+    </span>
+    <p class="contact-sent-label">Message received</p>
+    <p class="contact-sent-title">Thanks, it landed.</p>
+    <p class="contact-sent-copy">Replies come from info@shibumistack.dev.</p>
+    <a class="contact-sent-again" href="/contact">Send another</a>
+  </div>
 </section>
