@@ -5,7 +5,7 @@
 .forms-status { display:flex; align-items:center; gap:.65rem; margin:1.25rem 0 0; color:var(--muted); font:var(--text-sm)/1.4 var(--font-mono); }
 .forms-status span { width:.5rem; height:.5rem; border-radius:50%; background:var(--success); box-shadow:0 0 0 .25rem color-mix(in srgb,var(--success) 14%,transparent); }
 .forms-snippet { min-width:0; padding:clamp(1.2rem,3vw,1.8rem); border:1px solid var(--line); border-radius:.7rem; background:var(--quiet); }
-.forms-snippet > p { margin:0 0 1rem; color:var(--accent); font:700 var(--text-xs)/1.3 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; }
+.forms-snippet > p { margin:0 0 1rem; color:var(--muted); font:600 var(--text-sm)/1.4 var(--font-sans); }
 .forms-snippet pre { margin:0; overflow:auto; color:var(--text); font:.82rem/1.65 var(--font-mono); }
 .forms-snippet code { font:inherit; }
 .forms-intro,.forms-flow,.forms-operations,.forms-guardrails,.forms-cta { margin-top:clamp(7rem,11vw,10rem); }
