@@ -62,7 +62,6 @@
 .deploy-details-body { max-width:34rem; margin:.9rem 0 0 .25rem; padding-left:1rem; border-left:1px solid var(--line); }
 .deploy-details p { margin:0 0 .75rem; }
 .deploy-details ol { margin:.5rem 0 .75rem; padding-left:1.25rem; }
-.deploy-details code { padding:.08rem .3rem; border:1px solid var(--line); border-radius:.35rem; background:var(--quiet); color:var(--text); font-family:var(--font-mono); }
 .server-intro,.dogfood-section,.install-section,.apps-section,.ship-section,.server-cta { margin-top:clamp(7rem,11vw,9rem); }
 .server-intro { max-width:62rem; }
 .server-intro h2,.dogfood-section h2,.install-section h2,.apps-section h2,.ship-section h2,.server-cta h2 { margin:0; font-size:clamp(2.6rem,6vw,5.2rem); font-weight:400; line-height:.94; letter-spacing:-.055em; }
@@ -71,8 +70,6 @@
 .server-principles article > span { color:var(--accent); font:700 .75rem/1 var(--font-mono); letter-spacing:.15em; }
 .server-principles h3 { margin:1.1rem 0 .55rem; font-size:1.4rem; font-weight:500; }
 .server-principles p { margin:0; color:var(--muted); line-height:1.6; }
-.server-principles code,.section-copy code { color:var(--text); font-family:var(--font-mono); }
-.server-principles p code,.section-copy p code { display:inline-block; margin:0 .08rem; padding:.08rem .38rem .12rem; border:1px solid var(--line); border-radius:.45rem; background:var(--quiet); font-size:.9em; line-height:1.25; white-space:nowrap; }
 .dogfood-section,.install-section,.apps-section,.ship-section { display:grid; grid-template-columns:minmax(0,.72fr) minmax(18rem,1fr); gap:clamp(2rem,7vw,6rem); align-items:start; }
 .section-copy { min-width:0; color:var(--muted); font-size:clamp(1.02rem,1.35vw,1.14rem); line-height:1.68; }
 .section-copy p { margin:0 0 1rem; }

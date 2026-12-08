@@ -383,15 +383,6 @@
             overflow-x: auto;
         }
 
-        .dek code,
-        .story-copy p code,
-        .feature-copy p code {
-            padding: 0.12em 0.38em;
-            border-radius: 6px;
-            background: light-dark(rgba(37, 33, 22, 0.08), rgba(255, 255, 255, 0.08));
-            font: 0.85em/1.4 var(--font-mono);
-        }
-
         .feature-terminal { margin: 1rem 0 1.5rem; padding: 1rem; overflow-x: auto; border: 1px solid var(--line); border-radius: 8px; background: light-dark(rgba(37,33,22,.04),rgba(0,0,0,.4)); color: var(--text); font: .8rem/1.55 var(--font-mono); }
         .feature-terminal-command { display: flex; align-items: center; gap: .6rem; min-height: 1.8rem; margin-bottom: 1rem; white-space: nowrap; }
         .feature-terminal-command code { color: var(--text); font-weight: 700; }

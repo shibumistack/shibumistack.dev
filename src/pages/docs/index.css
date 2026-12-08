@@ -34,7 +34,6 @@
 .docs-prose th,.docs-prose td { padding:.7rem .8rem; border-bottom:1px solid var(--line); vertical-align:top; }
 .docs-prose th { color:var(--muted); font-size:.78rem; font-weight:700; letter-spacing:.04em; text-transform:uppercase; }
 .docs-prose td:first-child { width:9rem; }
-.docs-prose code { padding:.12rem .32rem; border:1px solid var(--line); border-radius:.25rem; background:var(--quiet); color:var(--text); font:.84em/1.4 var(--font-mono); }
 .docs-code { margin:1.45rem 0; overflow:hidden; border:1px solid var(--line); border-radius:.55rem; background:light-dark(rgba(37,33,22,.045),rgba(0,0,0,.38)); box-shadow:0 .8rem 2.5rem light-dark(rgba(37,33,22,.035),rgba(0,0,0,.12)); }
 .docs-code-bar { display:flex; align-items:center; gap:.65rem; min-height:2.25rem; padding:.4rem .55rem .4rem .75rem; border-bottom:1px solid var(--line); color:var(--muted); font:700 .65rem/1 var(--font-mono); letter-spacing:.08em; text-transform:uppercase; }
 .docs-code-dots { display:flex; gap:.3rem; margin-right:.15rem; }

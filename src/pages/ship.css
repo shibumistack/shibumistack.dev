@@ -3,15 +3,13 @@
 .ship-intro { max-width:40rem; padding-bottom:.5rem; }
 .ship-intro .dek { margin:0 0 1rem; color:var(--text); font-size:clamp(1.35rem,2.2vw,1.8rem); line-height:1.28; letter-spacing:-.025em; }
 .ship-intro > p:not(.dek) { margin:0; color:var(--muted); font-size:1.05rem; line-height:1.65; }
-.ship-intro .dek code { padding:.05em .3em; border:1px solid var(--line); border-radius:.35em; background:var(--quiet); font-family:var(--font-mono); font-size:.72em; white-space:nowrap; }
+.ship-intro .dek code { font-size:.72em; }
 .ship-step:last-of-type { padding-bottom:clamp(3rem,6vw,5rem); }
 .ship-step { display:grid; grid-template-columns:minmax(8rem,13rem) minmax(0,1fr); column-gap:clamp(2rem,5vw,4.5rem); padding-top:clamp(3rem,6vw,5rem); }
 .ship-step > .eyebrow { margin:.45rem 0 0; color:var(--accent); font:300 var(--text-md)/1.4 var(--font-mono); letter-spacing:.14em; text-transform:uppercase; }
 .ship-step-body { max-width:48rem; min-width:0; }
 .ship-step h2 { margin:0 0 1.25rem; font-size:clamp(2.4rem,5vw,4.7rem); font-weight:400; line-height:.95; letter-spacing:-.055em; }
 .ship-step-body > p { max-width:43rem; margin:0 0 1rem; color:var(--muted); font-size:clamp(1rem,1.3vw,1.12rem); line-height:1.65; }
-.ship-step-body code { font-family:var(--font-mono); }
-.ship-step-body > p code { padding:.08rem .35rem; border:1px solid var(--line); border-radius:.35rem; background:var(--quiet); color:var(--text); font-size:.9em; white-space:nowrap; }
 .ship-code { position:relative; margin:1.5rem 0; padding:1.15rem 3.5rem 1.15rem 1.25rem; overflow-x:auto; border:1px solid var(--line); border-radius:.55rem; background:light-dark(rgba(37,33,22,.045),rgba(0,0,0,.38)); box-shadow:0 .8rem 2.5rem light-dark(rgba(37,33,22,.035),rgba(0,0,0,.12)); color:var(--text); font:500 clamp(.78rem,1.25vw,.92rem)/1.65 var(--font-mono); }
 .ship-code code { font:inherit; }
 .ship-code-json { color:var(--muted); }
@@ -31,7 +29,6 @@
 .ship-boundaries div { display:grid; grid-template-columns:8rem minmax(0,1fr); gap:1.25rem; align-items:baseline; padding:1rem 0; border-bottom:1px solid var(--line); }
 .ship-boundaries dt { color:var(--accent); font:600 var(--text-xs)/1.5 var(--font-mono); text-transform:uppercase; letter-spacing:.06em; }
 .ship-boundaries dd { margin:0; color:var(--muted); line-height:1.55; }
-.ship-boundaries code { color:var(--text); font-size:.88em; }
 @media (max-width:52rem) {
   .ship-hero,.ship-step { grid-template-columns:1fr; }
   .ship-step { row-gap:1.25rem; }

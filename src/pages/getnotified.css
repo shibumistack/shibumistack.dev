@@ -67,12 +67,6 @@
     font-size: var(--text-xs);
 }
 
-.notified code {
-    color: var(--text);
-    font-family: var(--font-mono);
-    font-size: 0.88em;
-}
-
 .notified a {
     padding-bottom: 0.12rem;
     border-bottom: 1px solid var(--accent);
