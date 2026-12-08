@@ -57,16 +57,8 @@ shis add staging.example.com \
   --port 9101
 ```
 
-To run an app test command inside a temporary container before cutover, append it after `--`:
-
-```sh
-shis add example.com \
-  --repository github:owner/repository \
-  --checkout /home/deploy/shibumi/example-com \
-  --port 9100 \
-  -- bun test
-```
-
 For the full list of flags (`--compose-file`, `--compose-command`, `--service`, `--health-path`), see [Server commands](/docs/reference/server-commands).
+
+shibumi-server is a deploy server, not a CI runner: webhook-triggered `build` deploys only build and ship. If you want tests gating a deploy beyond what `bun ship` already does, either set up CI (for example GitHub Actions) or add `RUN bun test` to the Dockerfile's `build` stage (where `devDependencies` are available and production volumes are not mounted). `bun ship` (`prebuilt` mode) runs `bun run test` and `bun run check` locally before uploading the image.
 
 Rerunning `shis add` with identical settings validates the config and restarts the service without touching Caddy or rotating secrets. Conflicting settings are rejected.

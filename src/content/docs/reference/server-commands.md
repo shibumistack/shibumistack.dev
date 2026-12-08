@@ -38,8 +38,7 @@ shis add <domain> \
   [--compose-command <podman|podman-compose>] \
   [--service <name>] \
   [--health-path </healthz>] \
-  [--dry-run] \
-  [-- <test-command...>]
+  [--dry-run]
 ```
 
 ## Deployments
