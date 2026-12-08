@@ -3,24 +3,24 @@
                     <p class="eyebrow">Roadmap</p>
                     <h1>Current scope and next work<span class="dot">.</span></h1>
                 </div>
-                <p class="dek">CLI, extensions, Forms, Server, and Ship are available. Additional providers wait for the same fixture and deployment coverage.</p>
+                <p class="dek">CLI, extensions, Forms, Server, and Ship are live. Additional deploy targets and extensions wait for the same fixture and deployment coverage.</p>
             </section>
 
             <section class="principles" aria-label="Roadmap status">
                 <article class="principle">
                     <span class="label">Now</span>
-                    <h2>Use Forms, Server, and Ship</h2>
-                    <p>Shibumi Forms hosted pre-alpha, self-hosted source, shibumi-server, and owned Ship tooling are live.</p>
+                    <h2>CLI, extensions, and Forms</h2>
+                    <p><code>create-shibumi</code> scaffolds SQLite full-stack, blog, and static projects (or adopts existing repos), with bundled auth, email, uploads, and admin source, plus Shibumi Forms.</p>
+                </article>
+                <article class="principle">
+                    <span class="label">Now</span>
+                    <h2>Server and Ship</h2>
+                    <p><code>shibumi-server</code> and project-owned Ship tooling deploy to any Linux VPS or homelab using rootless Podman, Caddy, local builds, runtime logs, and 12-hour rollback.</p>
                 </article>
                 <article class="principle">
                     <span class="label">Next</span>
-                    <h2>Create projects</h2>
-                    <p>Choose a SQLite full-stack app, a blog, or a static site. Each path gets checks, agent instructions, and VPS deployment.</p>
-                </article>
-                <article class="principle">
-                    <span class="label">Then</span>
-                    <h2>Add extension source</h2>
-                    <p>Auth, email, and uploads include install previews, conflict checks, tests, and named agent instructions.</p>
+                    <h2>More targets and extensions</h2>
+                    <p>Fly.io, Cloudflare, and Vercel deploy targets, plus payments, background jobs, and a public extension registry once they pass the same end-to-end checks.</p>
                 </article>
             </section>
 
@@ -28,13 +28,13 @@
                 <h2>Product contract.</h2>
                 <div class="steps">
                     <div class="step"><span class="pill">available</span><p><strong><a href="/forms">Shibumi Forms.</a></strong> Hosted pre-alpha and self-hosted Bun, Hono, and SQLite source.</p></div>
-                    <div class="step"><span class="pill">cli</span><p><strong>create-shibumi.</strong> Generate a SQLite full-stack app, a blog, or a static site.</p></div>
+                    <div class="step"><span class="pill">cli</span><p><strong>create-shibumi.</strong> Generate a SQLite full-stack app, a blog, or a static site, or run <code>bun create shibumi .</code> in an existing project.</p></div>
                     <div class="step"><span class="pill">deploy</span><p><strong>VPS first.</strong> Generate current Ship source, loopback-only Compose, health checks, and resource limits.</p></div>
                     <div class="step"><span class="pill">tests</span><p><strong>Packed fixtures.</strong> Each generated project must install, test, build, run, and deploy without paths back into the CLI repository.</p></div>
                     <div class="step"><span class="pill">data</span><p><strong>SQLite under <code>/data</code>.</strong> Full-stack projects include Drizzle migrations, backup, restore, and persistence tests.</p></div>
                     <div class="step"><span class="pill">state</span><p><strong>Alpine first.</strong> Add Nanostores only when separate browser components share state.</p></div>
                     <div class="step"><span class="pill">security</span><p><strong>Checks in generated code.</strong> Validate input, protect mutations, and bind app ports to loopback.</p></div>
-                    <div class="step"><span class="pill">extensions</span><p><strong>Extensions copy source.</strong> Auth, email, and uploads bring their routes, config, migrations, tests, and agent guide.</p></div>
+                    <div class="step"><span class="pill">extensions</span><p><strong>Extensions copy source.</strong> Auth, email, uploads, and admin bring their routes, config, migrations, tests, and agent guide.</p></div>
                     <div class="step"><span class="pill">agents</span><p><strong>Named instructions.</strong> Each extension keeps <code>agents/&lt;name&gt;.md</code> beside the source it adds.</p></div>
                     <div class="step"><span class="pill">server</span><p><strong><a href="https://server.shibumistack.dev">shibumi-server.</a></strong> A VPS deploy service that checks signed requests, host capacity, Compose config, image identity, and health before replacement. Images build locally. One previous image remains available for up to 12 hours.</p></div>
                 </div>
