@@ -40,7 +40,7 @@ Different scope. Coolify gives you a full web dashboard, its own database, and a
 
 Building on your computer keeps the VPS small. A 1 GB or 2 GB server does not choke or run out of memory during dependency installs and image builds, and production runs the exact image you built and checked locally.
 
-If you prefer server-side builds, enable push-to-deploy with `bun ship:webhook`. In that mode, the server builds from GitHub on push.
+If you prefer server-side builds, enable push-to-deploy with `bun ship:webhook`. In that mode, the server builds from GitHub on push. It does not run tests, so gate the build with CI or `RUN bun test` in the Dockerfile build stage.
 
 ### Why rootless Podman instead of Docker on the server?
 

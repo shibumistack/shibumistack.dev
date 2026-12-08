@@ -34,15 +34,15 @@
                         <div class="deploy-details-reveal">
                             <div class="deploy-details-reveal-clip">
                                 <div class="deploy-details-body">
-                                    <p>The server runs these checks even when the app has no test command.</p>
+                                    <p>The server runs these checks before it replaces the running container.</p>
                                     <ol>
                                         <li>Verify the webhook, repository, branch, and commit.</li>
                                         <li>Check free memory and disk space.</li>
                                         <li>Validate the Compose configuration.</li>
-                                        <li>Verify the uploaded image and run any optional app tests in a temporary container.</li>
+                                        <li>Verify the uploaded image and platform.</li>
                                         <li>Replace the old container, check the new one's local health endpoint, keep the previous successful image for rollback for up to 12 hours, and remove older or superseded tags.</li>
                                     </ol>
-                                    <p>App tests are optional. Add a command such as <code>bun test</code> only when the project has its own test suite.</p>
+                                    <p>The server does not run app tests. A webhook build deploy only builds and ships; gate that path with CI or a <code>RUN bun test</code> step in the Dockerfile build stage.</p>
                                 </div>
                             </div>
                         </div>
@@ -59,7 +59,7 @@
             <section class="server-principles" aria-label="Deployment guarantees">
                 <article><span>01</span><h3>Match the signed commit.</h3><p>The webhook must match its secret, repository, branch, and full SHA. Replayed requests do not deploy.</p></article>
                 <article><span>02</span><h3>Check host capacity.</h3><p>Images build on the client. The server still checks available memory and disk before deployment.</p></article>
-                <article><span>03</span><h3>Check identity and health.</h3><p>Image identity, Compose config and app tests are checked before replacement. Health is checked after the new container starts; failure triggers recovery.</p></article>
+                <article><span>03</span><h3>Check identity and health.</h3><p>Image identity and Compose config are checked before replacement. Health is checked after the new container starts; failure triggers recovery.</p></article>
             </section>
 
             <section class="dogfood-section" aria-labelledby="dogfood-title">

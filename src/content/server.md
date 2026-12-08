@@ -26,8 +26,10 @@ Your running container stays online while the server verifies the request, commi
 1. Verifies the SSH deploy request or GitHub HMAC signature, repository, branch, and full commit SHA.
 2. Checks free memory (512 MiB default for prebuilt images; 2 GiB for server builds) and disk space.
 3. Validates `compose.yaml`.
-4. Verifies uploaded image labels and runs the app's optional test command in a temporary container.
+4. Verifies uploaded image labels and platform.
 5. Replaces the container, checks the loopback health endpoint, keeps one rollback image for 12 hours, and prunes old tags.
+
+The server does not run app tests. A webhook `build` deploy only builds and ships; gate it with CI or a `RUN bun test` step in the Dockerfile build stage. `bun ship` runs project tests and type checks locally before uploading a prebuilt image.
 
 For the full pipeline and resource floors, see [Deployments](/docs/server/deployments) and [Security model](/docs/server/security).
 

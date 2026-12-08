@@ -25,9 +25,10 @@ Before replacing your running container, the server verifies:
 2. Free memory and disk space against the preflight floors.
 3. Clean managed checkout synced to the exact commit, with the Git tree hash resolved independently.
 4. Valid `compose.yaml` and matching image labels and platform.
-5. Optional app test command in a temporary container.
 
 Only after every check passes does the server snapshot the current image, start the replacement with `--no-build`, and hit the loopback health endpoint. After a healthy cutover, it retains one rollback image for 12 hours and prunes old tags.
+
+The server does not run your tests. A webhook `build` deploy only builds and ships; to gate it on tests, use CI or add `RUN bun test` to the Dockerfile's `build` stage. `bun ship` runs project tests and type checks locally before it uploads a prebuilt image.
 
 ## Failure recovery
 

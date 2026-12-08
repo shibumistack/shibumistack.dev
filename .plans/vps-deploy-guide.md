@@ -24,10 +24,10 @@ webhook/CI → ssh → git pull
 Build on the VPS itself. No registry, no external CI dependency. Works with any
 git host (GitHub, Codeberg, Gitea, self-hosted).
 ```
-signed webhook → fetch exact commit → validate + build → optional app tests → replace + health check → retain 2 rollback images
+signed webhook → fetch exact commit → validate + build → replace + health check → retain 2 rollback images
 ```
-This is the default. The VPS is the CI. The existing container stays up while
-the replacement validates and builds. App-owned tests are optional. Save GitHub Actions/Woodpecker as the upgrade
+This is the default. The server builds and deploys but does not run tests. The existing container stays up while
+the replacement validates and builds. Gate tests in CI or in the Dockerfile build stage. Save GitHub Actions/Woodpecker as the upgrade
 path for teams that want centrally managed build/test gates before deploy.
 
 ## Outline
@@ -80,7 +80,6 @@ POST /hooks/github/myapp
   → check free memory and disk
   → fetch the exact commit
   → validate and build under a deadline and resource limits with rootless Podman
-  → optionally run app-owned tests in a temporary container
   → replace the old container and health-check the new one
   → retain the previous two successful images for rollbacks and remove older images
 ```
@@ -88,7 +87,9 @@ The webhook secret lives in a mode-0600 environment file or systemd credential,
 not in a URL or public JSON config. Commands use argument arrays rather than
 shell-interpolated payload values. A second request for an active app receives
 `409 Conflict` and is not queued. A resource preflight and bounded build protect
-the VPS; app containers also declare Compose limits.
+the VPS; app containers also declare Compose limits. The server does not run
+tests; a webhook build only builds and ships, so gate tests in CI or the
+Dockerfile build stage.
 
 **Option B: CI-triggered SSH (GitHub Actions, Woodpecker, etc.)**
 For teams that want test/lint gates before deploy.

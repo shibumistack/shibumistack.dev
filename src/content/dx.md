@@ -189,7 +189,7 @@ Auth, email, and uploads ship only when fixture installation, repeated installat
 7. requests deployment of that commit
 8. follows status until success or failure
 
-The server validates capacity, commit, Compose config, image identity, optional app tests, and health. Caddy retries the loopback upstream for up to 20 seconds during replacement. One previous image remains available for rollback for up to 12 hours.
+The server validates capacity, commit, Compose config, image identity, and health. It does not run app tests: a webhook `build` deploy only builds and ships, so gate tests in CI or in the Dockerfile's `build` stage. `bun ship` runs project checks locally before upload. Caddy retries the loopback upstream for up to 20 seconds during replacement. One previous image remains available for rollback for up to 12 hours.
 
 ## Release tests
 

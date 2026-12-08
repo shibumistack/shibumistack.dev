@@ -75,6 +75,8 @@ bun ship:webhook        # enable GitHub push-to-deploy
 bun ship:webhook --off  # switch back to bun ship
 ```
 
+Push-to-deploy builds on the server. It does not run tests; gate the build with CI or add `RUN bun test` to the Dockerfile's `build` stage.
+
 ## 3. Deploy
 
 Commit your changes first (Ship refuses a dirty tree in non-interactive runs, and offers to commit in interactive terminals), then run:
