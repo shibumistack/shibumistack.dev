@@ -373,16 +373,6 @@ pre code,
     text-align: center;
 }
 
-.notified-kicker {
-    margin: 0 0 0.65rem;
-    color: var(--accent);
-    font-family: var(--font-sans);
-    font-size: var(--text-xs);
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-}
-
 .notified h1 {
     max-width: 12ch;
     margin: 0;
@@ -394,7 +384,7 @@ pre code,
 
 .notified h1 span { color: var(--accent); }
 
-.notified > p:not(.notified-kicker) {
+.notified > p {
     max-width: 34rem;
     margin: 1.4rem 0 2rem;
     color: var(--muted);

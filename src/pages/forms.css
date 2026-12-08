@@ -1,5 +1,5 @@
 .forms-hero { display:grid; grid-template-columns:minmax(0,.92fr) minmax(22rem,.72fr); gap:clamp(3rem,8vw,7rem); align-items:center; padding-top:clamp(2rem,5vw,4rem); }
-.forms-hero h1 { max-width:10ch; margin:.75rem 0 0; font-size:clamp(4rem,9vw,7.4rem); font-weight:400; line-height:.9; letter-spacing:-.065em; }
+.forms-hero h1 { max-width:10ch; margin:0; font-size:clamp(4rem,9vw,7.4rem); font-weight:400; line-height:.9; letter-spacing:-.065em; }
 .forms-hero .dek { max-width:37rem; margin:1.7rem 0 0; }
 .forms-actions { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:2rem; }
 .forms-status { display:flex; align-items:center; gap:.65rem; margin:1.25rem 0 0; color:var(--muted); font:var(--text-sm)/1.4 var(--font-mono); }
@@ -10,7 +10,7 @@
 .forms-snippet code { font:inherit; }
 .forms-intro,.forms-flow,.forms-operations,.forms-guardrails,.forms-cta { margin-top:clamp(7rem,11vw,10rem); }
 .forms-intro { max-width:62rem; }
-.forms-intro h2,.forms-operations h2,.forms-guardrails h2,.forms-cta h2 { max-width:11ch; margin:.65rem 0 0; font-size:clamp(2.8rem,6.5vw,5.4rem); font-weight:400; line-height:.94; letter-spacing:-.055em; }
+.forms-intro h2,.forms-operations h2,.forms-guardrails h2,.forms-cta h2 { max-width:11ch; margin:0; font-size:clamp(2.8rem,6.5vw,5.4rem); font-weight:400; line-height:.94; letter-spacing:-.055em; }
 .forms-intro > p:last-child { max-width:46rem; margin:1.5rem 0 0; color:var(--muted); font-size:clamp(1.08rem,1.5vw,1.25rem); line-height:1.68; }
 .forms-flow { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(1.5rem,4vw,3rem); padding-top:1.4rem; border-top:1px solid var(--line); }
 .forms-flow article > span { color:var(--accent); font:700 .75rem/1 var(--font-mono); letter-spacing:.15em; }
@@ -25,8 +25,8 @@
 .forms-operations dd { margin:0; }
 .forms-guardrails { max-width:57rem; }
 .forms-guardrails h2 { max-width:12ch; }
-.forms-guardrails > p:not(.eyebrow) { max-width:48rem; margin:1.4rem 0 0; color:var(--muted); font-size:1.08rem; line-height:1.7; }
+.forms-guardrails > p { max-width:48rem; margin:1.4rem 0 0; color:var(--muted); font-size:1.08rem; line-height:1.7; }
 .forms-cta { padding:clamp(2rem,5vw,4rem) 0 clamp(3rem,7vw,5rem); border-top:1px solid var(--line); }
-.forms-cta > p:not(.eyebrow) { max-width:38rem; margin:1.25rem 0 0; color:var(--muted); font-size:1.08rem; }
+.forms-cta > p { max-width:38rem; margin:1.25rem 0 0; color:var(--muted); font-size:1.08rem; }
 @media (max-width:52rem) { .forms-hero,.forms-operations { grid-template-columns:1fr; } .forms-snippet { max-width:38rem; } .forms-flow { grid-template-columns:1fr; } .forms-flow article { padding-bottom:1.2rem; border-bottom:1px solid var(--quiet); } }
 @media (max-width:32rem) { .forms-hero h1 { font-size:3.7rem; } .forms-snippet { padding:1rem; } .forms-snippet pre { font-size:.72rem; } .forms-operations dl div { grid-template-columns:1fr; gap:.15rem; } }

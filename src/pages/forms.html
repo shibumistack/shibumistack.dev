@@ -1,7 +1,6 @@
 <section class="forms-hero" aria-labelledby="forms-title">
     <div>
-        <p class="eyebrow">Forms for static sites</p>
-        <h1 id="forms-title">Post HTML forms to one endpoint<span class="dot">.</span></h1>
+            <h1 id="forms-title">Post HTML forms to one endpoint<span class="dot">.</span></h1>
         <p class="dek">Register a page, copy its endpoint, and receive named text fields. Use hosted pre-alpha or run the Bun, Hono, and SQLite source yourself.</p>
         <div class="forms-actions">
             <a class="btn btn-primary" href="https://forms.shibumistack.dev">Open Shibumi Forms</a>
@@ -24,7 +23,6 @@
 </section>
 
 <section class="forms-intro" aria-labelledby="forms-intro-title">
-    <p class="eyebrow">Standard HTML</p>
     <h2 id="forms-intro-title">The browser can submit it directly.</h2>
     <p>Register the page URL and owner email, confirm the email link, then use the generated endpoint. Client JavaScript is optional.</p>
 </section>
@@ -37,8 +35,7 @@
 
 <section class="forms-operations" aria-labelledby="forms-operations-title">
     <div>
-        <p class="eyebrow">Storage</p>
-        <h2 id="forms-operations-title">Where submissions live.</h2>
+            <h2 id="forms-operations-title">Where submissions live.</h2>
     </div>
     <div class="forms-operations-copy">
         <p>On the free hosted service, Shibumi Stack stores your account email, form settings, submissions, and private notes in <code>/data/shibumi-forms.sqlite</code> on a persistent volume attached to the server running <code>forms.shibumistack.dev</code>. Your static site keeps only the form endpoint. Deleting a record removes it from the live database; encrypted backups expire within 30 days. When you self-host, the same data stays on your server.</p>
@@ -52,14 +49,12 @@
 </section>
 
 <section class="forms-guardrails" aria-labelledby="forms-guardrails-title">
-    <p class="eyebrow">Data handling</p>
     <h2 id="forms-guardrails-title">Submitted values render as text.</h2>
     <p>Queries check account ownership. Login tokens are hashed, mutations require CSRF tokens, CSV escapes spreadsheet formulas, and logs omit submitted values and credentials.</p>
     <p>Pre-alpha covers contact forms, waitlists, and surveys. It does not include file uploads, teams, webhooks, analytics, or a visual builder.</p>
 </section>
 
 <section class="forms-cta" aria-labelledby="forms-cta-title">
-    <p class="eyebrow">Try it</p>
     <h2 id="forms-cta-title">Create an endpoint.</h2>
     <p>Use hosted pre-alpha or deploy the same source on your server.</p>
     <div class="forms-actions">

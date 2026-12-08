@@ -1,6 +1,5 @@
             <section class="hero server-hero">
                 <div class="server-hero-copy">
-                    <p class="eyebrow">Self-hosted deploys</p>
                     <h1>Deploy exact<br><span class="accent-word">images.</span></h1>
                     <p class="dek">Build committed code on your computer. The server verifies and runs that image on your VPS.</p>
                     <div class="status-line"><span class="status-dot" aria-hidden="true"></span><span>Open source · v{{server-version}}</span></div>
@@ -51,7 +50,6 @@
             </section>
 
             <section class="server-intro" aria-labelledby="small-title">
-                <p class="eyebrow">Deployment model</p>
                 <h2 id="small-title">One service behind<br>your existing Caddy.</h2>
                 <p><code>bun ship</code> builds committed <code>HEAD</code> for the server's Linux platform and uploads it through SSH before pushing Git. The current app stays up during commit, image, platform, and Compose checks. Health is checked after replacement starts. The default rollback window is 12 hours; recovery can interrupt requests, and image rollback does not undo database changes.</p>
             </section>
@@ -64,7 +62,6 @@
 
             <section class="dogfood-section" aria-labelledby="dogfood-title">
                 <div>
-                    <p class="eyebrow">MCPVault</p>
                     <h2 id="dogfood-title">A failed build changed the design.</h2>
                 </div>
                 <div class="section-copy">
@@ -76,7 +73,6 @@
 
             <section class="install-section" aria-labelledby="install-title">
                 <div>
-                    <p class="eyebrow">Install</p>
                     <h2 id="install-title">Prepare your<br>server.</h2>
                 </div>
                 <div class="section-copy">
@@ -99,7 +95,6 @@
 
             <section class="apps-section" aria-labelledby="apps-title">
                 <div>
-                    <p class="eyebrow">Project</p>
                     <h2 id="apps-title">Connect from<br>your project.</h2>
                 </div>
                 <div class="section-copy">
@@ -124,7 +119,6 @@
 
             <section class="ship-section" aria-labelledby="ship-title">
                 <div>
-                    <p class="eyebrow">Ship</p>
                     <h2 id="ship-title">Build locally,<br>then upload.</h2>
                 </div>
                 <div class="section-copy">
@@ -138,7 +132,6 @@
             </section>
 
             <section class="server-cta" aria-labelledby="server-install-title">
-                <p class="eyebrow">Linux host</p>
                 <h2 id="server-install-title">Install on your server.</h2>
                 <p>Requires Linux with Git, rootless Podman, Caddy, and systemd (the installer adds Bun if missing). On macOS or Windows, SSH into your Linux VPS or homelab server first.</p>
                 <div class="server-cta-actions">

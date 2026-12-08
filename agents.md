@@ -115,7 +115,7 @@ sync unless the difference is deliberate.
 sites (this repo, `../shibumi-server`, `../shibumi-forms`): palette tokens (both
 `--paper`/`--ink` and `--bg`/`--text` naming schemes plus `--fs-*` aliases),
 typescale, body + noise texture, serif headings, header/nav/mark, stack
-popovers, theme toggle, footer, eyebrows, and the copy-button glow. Edit it
+popovers, theme toggle, and the copy-button glow. Edit it
 here only; the other repos vendor a copy and re-pull it with their
 `scripts/sync-shibumi-css.sh`. Never edit a vendored copy.
 
@@ -175,7 +175,6 @@ Typography rules (hard):
 - Typescale in rem only: 12 tiny (`--text-xs`), 14 small (`--text-sm`), 16 UI/nav (`--text-md`), 18 body (`--text-base`), 21 (`--text-lg`), 25 (`--text-xl`), ~31 (`--text-2xl`). Never below 12px, never off-scale values (no 13px, ever).
 - Body is system-ui sans; serif (`--font-serif`) only for `h1`/`h2`/`h3` and the 渋み name-meaning aside.
 - Mono stack must lead with `ui-monospace`; `SFMono-Regular` is a single-weight face and silently breaks `font-weight`.
-- Eyebrow labels: 1rem mono, weight 300, 0.14em tracking, accent color (canonical `.eyebrow`).
 - Content links: underline at 30% accent at rest, 100% on hover, `0.18em` offset.
 
 Cross-site conventions:
