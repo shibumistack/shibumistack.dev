@@ -667,6 +667,7 @@ async function renderDocs(path: string): Promise<string | undefined> {
   let body = await renderTokens("docs shell", await read("src/pages/docs/index.html"), {
     "docs-title": page.title,
     "docs-description": page.description,
+    "docs-section": page.section,
     "docs-markdown": page.path ? `/docs/${page.path}.md` : "/docs/index.md",
   });
   body = insert(body, "docs-sidebar", docsSidebar(path));
