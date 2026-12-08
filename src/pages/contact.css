@@ -1,0 +1,13 @@
+.contact-field { margin-bottom: 1rem; }
+
+.contact-sent {
+    max-width: 28rem;
+    margin: 0;
+    padding: 0.9rem 1rem;
+    border: 1px solid var(--line);
+    border-radius: 0.5rem;
+    background: var(--quiet);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+}

@@ -381,7 +381,8 @@ pre code,
     gap: 0.55rem;
 }
 
-.notify-form-row input {
+.notify-form-row input,
+.notify-form-row textarea {
     min-width: 0;
     flex: 1;
     padding: 0.72rem 0.85rem;
@@ -394,9 +395,13 @@ pre code,
     transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-.notify-form-row input::placeholder { color: var(--muted); }
+.notify-form-row input::placeholder,
+.notify-form-row textarea::placeholder { color: var(--muted); }
 
-.notify-form-row input:focus {
+.notify-form-row textarea { resize: vertical; }
+
+.notify-form-row input:focus,
+.notify-form-row textarea:focus {
     border-color: var(--accent);
     box-shadow: 0 0 0 3px var(--accent-soft);
 }

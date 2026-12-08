@@ -140,6 +140,11 @@ const pageMeta: Record<string, PageMeta> = {
     description: "Get email updates when new Shibumi Stack releases ship.",
     path: "/getnotified",
   },
+  contact: {
+    title: "Contact: Shibumi Stack",
+    description: "Send a question about create-shibumi, shibumi-server, or Shibumi Forms.",
+    path: "/contact",
+  },
 };
 
 function parseAccept(accept: string): MediaRange[] {

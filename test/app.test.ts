@@ -76,6 +76,17 @@ describe("routes", () => {
     expect(notifyBody).toContain('type="email"');
   });
 
+  test("posts the contact form to Shibumi Forms", async () => {
+    const res = await app.request("/contact");
+    const body = await res.text();
+
+    expect(res.status).toBe(200);
+    expect(body).toContain('action="https://forms.shibumistack.dev/f/GCq1esxx0z3IMW_l1JnYyhTwmX4lOiTGt1wN_0LCui0"');
+    expect(body).toContain('name="message"');
+    expect(body).toContain('href="/contact">Contact</a>');
+    expect(body).not.toContain("mailto:");
+  });
+
   test("negotiates Markdown only when preferred", async () => {
     const res = await app.request("/", {
       headers: { accept: "text/markdown" },
