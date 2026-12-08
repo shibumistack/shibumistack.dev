@@ -103,7 +103,7 @@
                     <h2 id="apps-title">Connect from<br>your project.</h2>
                 </div>
                 <div class="section-copy">
-                    <p>Run the installer from the local Git root. It reads the domain, repository, branch, Compose service, and health path, then registers the app through SSH. When container files are missing, setup can generate a Bun <code>Dockerfile</code>, loopback-only <code>compose.yaml</code>, and <code>.dockerignore</code>.</p>
+                    <p>Run the installer from the local Git root. It reads the domain, repository, branch, Compose service, and health path, then registers the app through SSH. When container files are missing, setup can generate a <code>Dockerfile</code>, loopback-only <code>compose.yaml</code>, and <code>.dockerignore</code> for a Bun server app or a static site.</p>
                     <div class="install-terminal setup-cli" data-app-cli aria-label="Simulated local project connection">
                         <div class="setup-command"><span class="prompt-mark">›</span><code><span data-setup-typed></span><span class="typing-cursor" data-setup-cursor aria-hidden="true"></span></code><button class="terminal-replay" type="button" aria-label="Replay terminal animation" title="Replay animation">{{icon(rotate-cw)}}</button></div>
                         <div class="setup-output clack-output">
@@ -140,7 +140,7 @@
             <section class="server-cta" aria-labelledby="server-install-title">
                 <p class="eyebrow">Linux host</p>
                 <h2 id="server-install-title">Install on your server.</h2>
-                <p>Requires Linux with Bun, Git, rootless Podman, Caddy, and systemd. On macOS or Windows, SSH into your Linux VPS or homelab server first.</p>
+                <p>Requires Linux with Git, rootless Podman, Caddy, and systemd (the installer adds Bun if missing). On macOS or Windows, SSH into your Linux VPS or homelab server first.</p>
                 <div class="server-cta-actions">
                     <button class="btn btn-primary" type="button" data-dialog="server-install-dialog">Get the install command</button>
                     <a class="btn btn-ghost" href="/ship">Connect a project</a>
