@@ -52,7 +52,7 @@ From your project root, run `bun ship:setup` to register the app over SSH, then 
 
 ## Forms
 
-[Shibumi Forms](/forms.md) works on any static site, Shibumi or not. Point a plain HTML form at one URL, review submissions in the browser, and export CSV with no client JavaScript. Use the hosted pre-alpha at <https://forms.shibumistack.dev> or self-host from <https://github.com/bitbonsai/shibumi-forms>.
+[Shibumi Forms](/forms.md) works on any static site, Shibumi or not. Point a plain HTML form at one URL, review submissions in the browser, and export CSV with no client JavaScript. Use the hosted pre-alpha at <https://forms.shibumistack.dev> or self-host from <https://github.com/shibumistack/shibumi-forms>.
 
 ## Links
 

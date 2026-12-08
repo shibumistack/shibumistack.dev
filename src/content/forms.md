@@ -1,6 +1,6 @@
 # Shibumi Forms
 
-Shibumi Forms is a standalone form backend for any static site, whether built with Shibumi or not. You can use the hosted pre-alpha at <https://forms.shibumistack.dev> or self-host the Bun, Hono, and SQLite app from <https://github.com/bitbonsai/shibumi-forms>.
+Shibumi Forms is a standalone form backend for any static site, whether built with Shibumi or not. You can use the hosted pre-alpha at <https://forms.shibumistack.dev> or self-host the Bun, Hono, and SQLite app from <https://github.com/shibumistack/shibumi-forms>.
 
 ## Connect a page
 
@@ -47,4 +47,4 @@ Pre-alpha supports contact forms, waitlists, and surveys. File uploads, teams, w
 ## Links
 
 - Hosted: <https://forms.shibumistack.dev>
-- Source: <https://github.com/bitbonsai/shibumi-forms>
+- Source: <https://github.com/shibumistack/shibumi-forms>

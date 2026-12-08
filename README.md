@@ -58,6 +58,6 @@ Local builds require Docker CLI, Compose, and Buildx connected to a running cont
 
 - [`create-shibumi`](https://github.com/shibumistack/create-shibumi): project generator and bundled source extensions (`auth`, `email`, `uploads`, `admin`).
 - [`shibumi-server`](https://github.com/shibumistack/shibumi-server): rootless Podman + Caddy deployment receiver for Linux VPS and homelab hosts.
-- [`shibumi-forms`](https://github.com/bitbonsai/shibumi-forms): standalone HTML form backend for static sites.
+- [`shibumi-forms`](https://github.com/shibumistack/shibumi-forms): standalone HTML form backend for static sites.
 
 Live site and docs: <https://shibumistack.dev>
