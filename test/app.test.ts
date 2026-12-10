@@ -256,6 +256,17 @@ describe("routes", () => {
     expect((await app.request("/blog/dogfooding/")).status).toBe(200);
   });
 
+  test("renders the MCPVault comparison as a blog table", async () => {
+    const res = await app.request("/blog/18-apps");
+    const body = await res.text();
+
+    expect(res.status).toBe(200);
+    expect(body).toContain('<div class="post-table-wrap"><table>');
+    expect(body).toContain('<th scope="col">Astro</th>');
+    expect(body).toContain("<td>528 MiB</td>");
+    expect(body).toContain("<td>About 64 MiB</td>");
+  });
+
   test("returns 404 for unknown blog posts", async () => {
     const res = await app.request("/blog/not-a-post");
 

@@ -27,6 +27,17 @@ The other ten are real projects I built or moved over between August and this we
 - Production and staging for [mcpvault.org](https://mcpvault.org) sharing the same box. BTW, this used to be a huge Astro site.
 - Public tools like [vibetoolbox.dev](https://vibetoolbox.dev), side projects with a [landing page](https://vibelab.mauriciowolff.com) and web app side by side, and talks like [Boiling the ocean](https://boiling.mauriciowolff.com).
 
+I compared the old MCPVault site with its Shibumi replacement on the same Mac:
+
+| Local measurement | Astro | Shibumi |
+| --- | --- | --- |
+| Development checkout, dependencies included | 528 MiB | About 64 MiB |
+| `node_modules`, dev dependencies included | 516 MiB | 62 MiB |
+| Public assets | 1.3 MiB | 1.4 MiB |
+| Type-check and build | 7.7 seconds | No separate build step |
+
+That is about eight times less local disk space, mostly from removing build tooling. Shibumi renders pages on request and bundles browser JavaScript in memory. These figures exclude package caches and container base images. I reconstructed the old Astro site from Git history; its website dependencies had no committed lockfile, so this is a fresh measurement rather than an exact historical snapshot.
+
 I have deployed them 489 times (probably more, since `alpha` only keeps the last 50 logs per app).
 
 My domains are on Cloudflare with a wildcard `*` DNS record pointing to the server. When I register a new subdomain, I don't need to go there: Caddy picks up the route and provisions the TLS certificate over ACME. Because a full-stack app with SQLite, migrations, and backups takes the same setup as a static page, I stopped avoiding backends for small ideas.

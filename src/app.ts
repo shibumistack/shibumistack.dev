@@ -542,6 +542,12 @@ function safeMarkdownHtml(markdown: string): string {
     },
     listItem: (children) => `<li>${children}</li>`,
     blockquote: (children) => `<blockquote>${children}</blockquote>`,
+    table: (children) => `<div class="post-table-wrap"><table>${children}</table></div>`,
+    thead: (children) => `<thead>${children}</thead>`,
+    tbody: (children) => `<tbody>${children}</tbody>`,
+    tr: (children) => `<tr>${children}</tr>`,
+    th: (children) => `<th scope="col">${children}</th>`,
+    td: (children) => `<td>${children}</td>`,
 
   });
 }

@@ -156,6 +156,25 @@
     line-height: 1.6;
 }
 
+.post-table-wrap {
+    overflow-x: auto;
+    margin: 1.5rem 0;
+}
+
+.post-body table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 1rem;
+}
+
+.post-body th,
+.post-body td {
+    padding: 0.75rem;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+    vertical-align: top;
+}
+
 .post-body strong {
     font-weight: 600;
 }
