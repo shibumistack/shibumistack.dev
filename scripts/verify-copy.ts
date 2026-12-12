@@ -176,19 +176,20 @@ const lock = JSON.parse(read(join(CLI_REPO, "scripts", "shibumi.lock.json"))) as
 };
 const shipped = new Set(lock.extensions.map((entry) => entry.name));
 const extensionsMd = read(join(SITE, "src", "content", "docs", "cli", "extensions.md"));
-for (const name of shipped) {
-  const heading = new RegExp(`^### \`?${name}\`?(\\s|$)`, "im");
-  if (!heading.test(extensionsMd)) drift(`extensions.md has no section for shipped extension "${name}"`);
-}
-for (const match of extensionsMd.matchAll(/^### `?(\w[\w-]*)`?( \(planned\))?/gim)) {
+const headings = new Map<string, { planned: boolean }>();
+for (const match of extensionsMd.matchAll(/^###[ \t]+`?(\w[\w-]*)`?(?:[ \t]+(\(planned\)))?[ \t]*$/gim)) {
   const name = match[1]!.toLowerCase();
   const planned = match[2] !== undefined;
+  headings.set(name, { planned });
   if (!planned && !shipped.has(name)) {
     drift(`extensions.md claims "${name}" without marking it planned, but the package does not ship it`);
   }
   if (planned && shipped.has(name)) {
     drift(`extensions.md marks shipped extension "${name}" as planned`);
   }
+}
+for (const name of shipped) {
+  if (!headings.has(name)) drift(`extensions.md has no section for shipped extension "${name}"`);
 }
 if (!extensionsMd.includes("bun shi add <name>")) drift("extensions.md: add command missing");
 if (!extensionsMd.includes("bun shi list")) drift("extensions.md: list command missing");
@@ -223,12 +224,21 @@ for (const block of exampleBlocks) {
   }
 }
 
-// 7. Vendored Ship version shown on /ship matches the CLI's lock ----------------
+// 7. Vendored Ship version shown on /ship is at least the CLI's lock -----------
+// Site-first Ship releases deploy vN+1 before create-shibumi re-locks to vN+1,
+// so allow the site to be equal to or newer than the CLI's lock while still
+// failing if the site lags behind.
 
 const shipMd = read(join(SITE, "src", "content", "ship.md"));
 const shipLock = JSON.parse(read(join(CLI_REPO, "scripts", "ship.lock.json"))) as { url: string };
-if (!shipMd.includes(shipLock.url)) {
-  drift(`ship.md does not reference the CLI's vendored Ship source ${shipLock.url}`);
+const cliShipMatch = shipLock.url.match(/\/ship\/v(\d+)\.ts$/);
+const siteShipMatch = shipMd.match(/https:\/\/shibumistack\.dev\/ship\/v(\d+)\.ts/);
+if (!cliShipMatch || !siteShipMatch) {
+  if (!shipMd.includes(shipLock.url)) {
+    drift(`ship.md does not reference the CLI's vendored Ship source ${shipLock.url}`);
+  }
+} else if (Number(siteShipMatch[1]) < Number(cliShipMatch[1])) {
+  drift(`ship.md references older Ship v${siteShipMatch[1]} than CLI lock ${shipLock.url}`);
 }
 
 // 8. Onboarding advertises the same Bun floor enforced by the CLI --------------
