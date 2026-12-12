@@ -274,6 +274,12 @@ This repo is the org's publishing point: the artifacts the other shibumistack re
 - Publish commands must stay single-line: a detached `--tag next` runs separately after npm has already published to `latest`.
 - Registry propagation can lag successful publication. Verify version metadata, public tarball bytes, and dist-tags before deploying pages that use `@latest`.
 
+### Consumer sync workflow
+
+`.github/workflows/sync-consumers.yml` runs on any push to `main` that touches `public/shibumi.css` or `public/ship/v*.ts` (and on manual dispatch). It checks out `create-shibumi`, `shibumi-server`, and `shibumi-forms` beside a `shibumistack.dev` checkout, re-vendors the CSS and Ship client, points `scripts/ship.lock.json` at the latest local `public/ship/vN.ts` with its sha256, runs `bun run sync:ship`, then runs each repo's own checks (`bun test` / `bun run check` / `bun run typecheck`) and opens or force-updates a PR on branch `sync/shibumistack-dev`. Nothing merges itself. If the immutable `vN.ts` URL is not live yet, the script says so and copies the local snapshot instead, so the PR is still correct.
+
+Setup (owner, once): create a fine-grained PAT with **Contents: read/write** and **Pull requests: read/write** on the three consumer repos, and store it as the repository secret `SYNC_PAT`. Without it every job logs a skip notice and exits green. The PAT needs to bypass branch protection enough to push `sync/shibumistack-dev`, and consumer CI must run on the PR so the bump is verified there.
+
 ### Shared design tokens
 
 `public/shibumi.css` is the canonical design layer; forms and server vendor copies and re-pull with their `sync-shibumi-css.sh`. Change it here with plain selectors scoped under `.shell`, never bare `header`/`footer` (child apps nest those).
