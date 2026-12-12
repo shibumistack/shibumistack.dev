@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import packageJson from "../package.json";
 import { buildShip, checkShip, shipParity, snapshotPath, topLevelChunks } from "../scripts/build-ship";
@@ -36,6 +37,18 @@ describe("modular ship client (src/ship)", () => {
     expect(shipParity(drifted, client)).toContain('only in src/ship: const SERVER_CLI = "shibumi-server";');
     expect(shipParity(built.replace("\nlet agentRun = false;\n", "\n"), client)).toContain("only in scripts/ship.ts: let agentRun = false;");
     expect(shipParity(built.replace(", text } from \"@clack/prompts\"", " } from \"@clack/prompts\""), client)).toContain("missing import: text as text from @clack/prompts");
+    expect(shipParity(built.replace('import { createConnection } from "node:net";', 'import type { createConnection } from "node:net";'), client)).toContain("extra import: type createConnection as createConnection from node:net");
+  });
+
+  test("buildShip rejects aliased local imports instead of silently dropping bindings", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "ship-alias-test-"));
+    try {
+      await writeFile(join(dir, "helper.ts"), "/** Helper */\n\nexport function foo() { return 1; }\n");
+      await writeFile(join(dir, "index.ts"), '/**\n * Test\n */\n\nimport { foo as bar } from "./helper";\n\nexport function run() { return bar(); }\n');
+      await expect(buildShip(dir)).rejects.toThrow('aliased local import "foo as bar"');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
   });
 
   test("scripts/ship.ts is byte-identical to its immutable snapshot", async () => {

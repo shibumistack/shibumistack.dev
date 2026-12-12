@@ -284,7 +284,14 @@ export async function buildShip(dir = SHIP_SOURCE_DIR): Promise<string> {
   for (const name of order) {
     const module = modules.get(name)!;
     for (const spec of module.imports) {
-      if (localModule(spec.from)) continue;
+      if (localModule(spec.from)) {
+        for (const { imported, local } of spec.names) {
+          if (imported !== local) {
+            throw new Error(`src/ship/${name}.ts: aliased local import "${imported} as ${local}" from "${spec.from}" is not supported`);
+          }
+        }
+        continue;
+      }
       if (spec.typeOnly) throw new Error(`src/ship/${name}.ts: external type-only imports are not supported`);
       const names = external.get(spec.from) ?? new Map<string, string>();
       for (const { imported, local } of spec.names) {
@@ -338,7 +345,9 @@ function clientParts(source: string): ClientParts {
   const imports: string[] = [];
   while (index < chunks.length && isImportChunk(chunks[index])) {
     const spec = parseImport(chunks[index++], "client");
-    for (const { imported, local } of spec.names) imports.push(`${imported} as ${local} from ${spec.from}`);
+    for (const { imported, local } of spec.names) {
+      imports.push(`${spec.typeOnly ? "type " : ""}${imported} as ${local} from ${spec.from}`);
+    }
   }
   return { shebang, doc, imports: imports.sort(), body: chunks.slice(index) };
 }
