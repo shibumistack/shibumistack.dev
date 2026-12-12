@@ -161,7 +161,7 @@ describe("ship configuration", () => {
 
   test("infers a domain from project name or Compose SITE_URL", () => {
     expect(domainFromProject("example.com", "")).toBe("example.com");
-    expect(domainFromProject("vibetoolbox", "    SITE_URL: https://vibetoolbox.dev\n")).toBe("vibetoolbox.dev");
+    expect(domainFromProject("example", "    SITE_URL: https://example.com\n")).toBe("example.com");
     expect(domainFromProject("app", "    - SITE_URL=https://preview.example.com/path\n")).toBe("preview.example.com");
     expect(domainFromProject("app", "    SITE_URL: http://localhost:3000\n")).toBeUndefined();
   });
@@ -213,7 +213,7 @@ describe("ship configuration", () => {
     try {
       await Bun.write(join(directory, "package.json"), JSON.stringify({ scripts: { build: "bun build ./src.ts --outdir dist", start: "bun dist/src.js" } }));
       await Bun.write(join(directory, "src.ts"), "Bun.serve({ port: Number(Bun.env.PORT ?? 3000), fetch: () => new Response('ok') });\n");
-      for (const args of [["git", "init", "-q"], ["git", "add", "."], ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "initial"]]) {
+      for (const args of [["git", "init", "-q"], ["git", "add", "."], ["git", "-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "commit", "-qm", "initial"]]) {
         expect(Bun.spawnSync(args, { cwd: directory }).exitCode).toBe(0);
       }
       const result = Bun.spawnSync([process.execPath, resolve(import.meta.dir, "../scripts/ship.ts"), "--setup", "-y"], {

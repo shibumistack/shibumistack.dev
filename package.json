@@ -8,7 +8,7 @@
     "dev:app": "bun --hot serve.ts",
     "start": "bun run serve.ts",
     "build": "bun scripts/build.ts",
-    "test": "bun test test/app.test.ts test/static.test.ts",
+    "test": "bun test test/app.test.ts test/static.test.ts test/ship.test.ts",
     "check": "bun check --no-script",
     "sync:server": "bun scripts/sync-server-version.ts",
     "ship": "bun scripts/ship.ts",

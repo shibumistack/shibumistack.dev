@@ -177,10 +177,10 @@ const lock = JSON.parse(read(join(CLI_REPO, "scripts", "shibumi.lock.json"))) as
 const shipped = new Set(lock.extensions.map((entry) => entry.name));
 const extensionsMd = read(join(SITE, "src", "content", "docs", "cli", "extensions.md"));
 for (const name of shipped) {
-  const heading = new RegExp(`^### ${name}`, "im");
+  const heading = new RegExp(`^### \`?${name}\`?(\\s|$)`, "im");
   if (!heading.test(extensionsMd)) drift(`extensions.md has no section for shipped extension "${name}"`);
 }
-for (const match of extensionsMd.matchAll(/^### (\w[\w-]*)( \(planned\))?/gim)) {
+for (const match of extensionsMd.matchAll(/^### `?(\w[\w-]*)`?( \(planned\))?/gim)) {
   const name = match[1]!.toLowerCase();
   const planned = match[2] !== undefined;
   if (!planned && !shipped.has(name)) {

@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: site
+
+      # verify:copy checks site copy against the sibling ../shibumi-create checkout.
+      - name: Check out create-shibumi
+        uses: actions/checkout@v4
+        with:
+          repository: shibumistack/create-shibumi
+          path: shibumi-create
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+
+      - run: bun install --frozen-lockfile
+
+      - name: Type check
+        run: bun run check
+
+      - name: Build
+        run: bun run build
+
+      - name: Verify copy
+        run: bun run verify:copy
+
+      - name: Test
+        run: bun test

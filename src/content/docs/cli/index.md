@@ -97,7 +97,11 @@ When no `build` script exists, commit the output directory so the shipped image 
 
 ## Full-stack SQLite
 
-The [full-stack template](/docs/cli/templates/full-stack) includes Bun, Hono, Alpine, Zod, Drizzle, SQLite on `/data` (WAL mode, foreign keys, busy timeout), migrations, backup and restore scripts, app tests, container files, `agents.md`, and `scripts/ship.ts`. Supports [`bun shi` extensions](/docs/cli/extensions).
+The [full-stack template](/docs/cli/templates/full-stack) includes Bun, Hono, Alpine, Zod, Drizzle, SQLite on `/data` (WAL mode, foreign keys, busy timeout), migrations, backup and restore scripts, app tests, container files, `agents.md`, and `scripts/ship.ts`. Supports [`bun shi` extensions](/docs/cli/extensions):
+
+```sh
+bun shi add auth
+```
 
 ## Blog
 
