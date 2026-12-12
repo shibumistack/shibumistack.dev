@@ -1,15 +1,21 @@
 name: Sync consumers
 
-# This repo publishes the canonical shibumi.css and the immutable Ship
-# snapshots; the other three repos vendor them. On a change, re-vendor, run the
-# consumer's own tests, and open/update a PR there. Nothing is merged
-# automatically.
+# This repo publishes the canonical shibumi.css and immutable Ship snapshots;
+# the other three repos vendor them.
+#
+# Security model:
+# - `verify` runs untrusted consumer installs/tests with NO write credentials
+#   (persist-credentials: false, no SYNC_PAT in env) and uploads only the
+#   synced files as a build artifact.
+# - `publish` runs only after `verify` succeeds, uses SYNC_PAT strictly to
+#   commit/push the allowlisted synced files and open/update/close the PR.
 on:
   push:
     branches: [main]
     paths:
       - public/shibumi.css
       - public/ship/v*.ts
+      - src/app.ts
   workflow_dispatch:
 
 permissions:
@@ -20,46 +26,64 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  create-shibumi:
+  verify:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    env:
-      SYNC_PAT: ${{ secrets.SYNC_PAT }}
-      CONSUMER: create-shibumi
-      SHIP_TARGET: src/templates/ship.ts
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - repo: create-shibumi
+            css_cmd: bun run sync:css ../shibumistack.dev
+            ship_target: src/templates/ship.ts
+            check_cmd: bun run check
+          - repo: shibumi-server
+            css_cmd: bash scripts/sync-shibumi-css.sh ../shibumistack.dev/public/shibumi.css
+            ship_target: scripts/ship.ts
+            check_cmd: bun run check
+          - repo: shibumi-forms
+            css_cmd: bash scripts/sync-shibumi-css.sh ../shibumistack.dev/public/shibumi.css
+            ship_target: scripts/ship.ts
+            check_cmd: bun run typecheck
     steps:
-      - name: Check for SYNC_PAT
-        run: |
-          if [ -z "$SYNC_PAT" ]; then
-            echo "::notice title=Consumer sync skipped::SYNC_PAT is unset. Add a fine-grained PAT (contents + pull requests: write on the shibumistack repos) as a repository secret named SYNC_PAT. See AGENTS.md."
-          fi
-
-      - name: Check out site
-        if: env.SYNC_PAT != ''
+      - name: Check out site (main)
         uses: actions/checkout@v4
         with:
+          ref: main
+          persist-credentials: false
           path: shibumistack.dev
 
-      - name: Check out ${{ env.CONSUMER }}
-        if: env.SYNC_PAT != ''
+      - name: Check out ${{ matrix.repo }} (public, no credentials)
         uses: actions/checkout@v4
         with:
-          repository: shibumistack/${{ env.CONSUMER }}
-          token: ${{ secrets.SYNC_PAT }}
-          path: ${{ env.CONSUMER }}
+          repository: shibumistack/${{ matrix.repo }}
+          ref: main
+          persist-credentials: false
+          path: ${{ matrix.repo }}
 
       - uses: oven-sh/setup-bun@v2
-        if: env.SYNC_PAT != ''
         with:
-          bun-version: latest
+          bun-version: 1.4.5
 
       - name: Re-vendor design tokens and Ship client
-        if: env.SYNC_PAT != ''
-        working-directory: ${{ env.CONSUMER }}
+        working-directory: ${{ matrix.repo }}
+        env:
+          CSS_CMD: ${{ matrix.css_cmd }}
+          SHIP_TARGET: ${{ matrix.ship_target }}
         run: |
-          bun run sync:css ../shibumistack.dev
-          latest=$(basename "$(ls ../shibumistack.dev/public/ship/v*.ts | sort -V | tail -1)")
+          set -euo pipefail
+          $CSS_CMD
+
+          # Resolve the live Ship snapshot from src/app.ts's /ship/latest.ts route.
+          latest=$(bun -e '
+            const app = await Bun.file("../shibumistack.dev/src/app.ts").text();
+            const m = app.match(/\/ship\/latest\.ts[^\n]*read\("public\/ship\/(v\d+\.ts)"\)/);
+            if (!m) { console.error("Could not find /ship/latest.ts target in src/app.ts"); process.exit(1); }
+            console.log(m[1]);
+          ')
           url="https://shibumistack.dev/ship/$latest"
           sha=$(sha256sum "../shibumistack.dev/public/ship/$latest" | cut -d' ' -f1)
+
           SHIP_URL="$url" SHIP_SHA="$sha" bun -e '
             const p = "scripts/ship.lock.json";
             const lock = JSON.parse(await Bun.file(p).text());
@@ -67,215 +91,145 @@ jobs:
             lock.sha256 = process.env.SHIP_SHA;
             await Bun.write(p, JSON.stringify(lock, null, 2) + "\n");
           '
-          if ! bun run sync:ship; then
-            echo "::notice title=Ship snapshot not live yet::$url is not being served yet (the site deploy may not have run); copying the local snapshot instead."
+
+          draft="false"
+          http_code=$(curl -sS -o /dev/null -w '%{http_code}' -I "$url" || true)
+          if [ "$http_code" = "200" ]; then
+            # Snapshot is live: fail hard on any mismatch or fetch error.
+            bun run sync:ship
+          elif [ "$http_code" = "404" ]; then
+            echo "::notice title=Ship snapshot not live yet::$url returned 404; copying local snapshot and marking PR as draft."
             cp "../shibumistack.dev/public/ship/$latest" "$SHIP_TARGET"
+            draft="true"
+          else
+            echo "::error::Unexpected HTTP $http_code checking $url"
+            exit 1
           fi
 
-      - name: Install and verify
-        if: env.SYNC_PAT != ''
-        working-directory: ${{ env.CONSUMER }}
+          mkdir -p ../sync-out
+          printf '{"draft":%s,"latest":"%s"}\n' "$draft" "$latest" > ../sync-out/meta.json
+
+      - name: Install and verify consumer
+        working-directory: ${{ matrix.repo }}
+        env:
+          CHECK_CMD: ${{ matrix.check_cmd }}
         run: |
+          set -euo pipefail
           bun install --frozen-lockfile
           bun test
-          bun run check
+          $CHECK_CMD
 
-      - name: Open or update pull request
-        if: env.SYNC_PAT != ''
-        working-directory: ${{ env.CONSUMER }}
-        env:
-          GH_TOKEN: ${{ secrets.SYNC_PAT }}
-          SOURCE_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      - name: Stage allowlisted changed files for publish
+        working-directory: ${{ matrix.repo }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "::notice title=Nothing to sync::$CONSUMER already matches shibumistack.dev."
-            exit 0
-          fi
-          git diff --cached --stat
-          git checkout -B sync/shibumistack-dev
-          git commit -m "chore: sync vendored assets from shibumistack.dev"
-          git push --force origin sync/shibumistack-dev
-          if [ -z "$(gh pr list --head sync/shibumistack-dev --state open --json number --jq '.[].number')" ]; then
-            gh pr create --base main --head sync/shibumistack-dev \
-              --title "chore: sync vendored assets from shibumistack.dev" \
-              --body "Automated sync of the vendored shibumi.css and/or Ship client snapshot.
+          set -euo pipefail
+          mkdir -p ../sync-out/files
+          git status --porcelain | while IFS= read -r line; do
+            file="${line:3}"
+            case "$file" in
+              scripts/ship.lock.json|scripts/ship.ts|src/templates/ship.ts|public/assets/shibumi.css|site/shibumi.css|src/templates/*/public/shibumi.css)
+                mkdir -p "../sync-out/files/$(dirname "$file")"
+                cp "$file" "../sync-out/files/$file"
+                echo "$file" >> ../sync-out/changed.txt
+                ;;
+              *)
+                echo "::error::Unexpected modified file during sync: $file"
+                exit 1
+                ;;
+            esac
+          done
 
-          Source run: $SOURCE_RUN
-          Review the diff, then merge."
-          fi
+      - name: Upload verified sync bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: sync-${{ matrix.repo }}
+          path: sync-out/
+          retention-days: 1
 
-  shibumi-server:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: verify
     runs-on: ubuntu-latest
-    env:
-      SYNC_PAT: ${{ secrets.SYNC_PAT }}
-      CONSUMER: shibumi-server
-      SHIP_TARGET: scripts/ship.ts
+    strategy:
+      fail-fast: false
+      matrix:
+        repo: [create-shibumi, shibumi-server, shibumi-forms]
     steps:
       - name: Check for SYNC_PAT
+        id: pat
+        env:
+          SYNC_PAT: ${{ secrets.SYNC_PAT }}
         run: |
           if [ -z "$SYNC_PAT" ]; then
             echo "::notice title=Consumer sync skipped::SYNC_PAT is unset. Add a fine-grained PAT (contents + pull requests: write on the shibumistack repos) as a repository secret named SYNC_PAT. See AGENTS.md."
+            echo "present=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "present=true" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Check out site
-        if: env.SYNC_PAT != ''
-        uses: actions/checkout@v4
+      - name: Download verified sync bundle
+        if: steps.pat.outputs.present == 'true'
+        uses: actions/download-artifact@v4
         with:
-          path: shibumistack.dev
+          name: sync-${{ matrix.repo }}
+          path: sync-out
 
-      - name: Check out ${{ env.CONSUMER }}
-        if: env.SYNC_PAT != ''
+      - name: Check out ${{ matrix.repo }}
+        if: steps.pat.outputs.present == 'true'
         uses: actions/checkout@v4
         with:
-          repository: shibumistack/${{ env.CONSUMER }}
+          repository: shibumistack/${{ matrix.repo }}
+          ref: main
           token: ${{ secrets.SYNC_PAT }}
-          path: ${{ env.CONSUMER }}
+          persist-credentials: false
+          path: ${{ matrix.repo }}
 
-      - uses: oven-sh/setup-bun@v2
-        if: env.SYNC_PAT != ''
-        with:
-          bun-version: latest
-
-      - name: Re-vendor design tokens and Ship client
-        if: env.SYNC_PAT != ''
-        working-directory: ${{ env.CONSUMER }}
-        run: |
-          sh scripts/sync-shibumi-css.sh
-          latest=$(basename "$(ls ../shibumistack.dev/public/ship/v*.ts | sort -V | tail -1)")
-          url="https://shibumistack.dev/ship/$latest"
-          sha=$(sha256sum "../shibumistack.dev/public/ship/$latest" | cut -d' ' -f1)
-          SHIP_URL="$url" SHIP_SHA="$sha" bun -e '
-            const p = "scripts/ship.lock.json";
-            const lock = JSON.parse(await Bun.file(p).text());
-            lock.url = process.env.SHIP_URL;
-            lock.sha256 = process.env.SHIP_SHA;
-            await Bun.write(p, JSON.stringify(lock, null, 2) + "\n");
-          '
-          if ! bun run sync:ship; then
-            echo "::notice title=Ship snapshot not live yet::$url is not being served yet (the site deploy may not have run); copying the local snapshot instead."
-            cp "../shibumistack.dev/public/ship/$latest" "$SHIP_TARGET"
-          fi
-
-      - name: Install and verify
-        if: env.SYNC_PAT != ''
-        working-directory: ${{ env.CONSUMER }}
-        run: |
-          bun install --frozen-lockfile --ignore-scripts
-          bun test
-          bun run check
-
-      - name: Open or update pull request
-        if: env.SYNC_PAT != ''
-        working-directory: ${{ env.CONSUMER }}
+      - name: Open, update, or close sync pull request
+        if: steps.pat.outputs.present == 'true'
+        working-directory: ${{ matrix.repo }}
         env:
+          CONSUMER: ${{ matrix.repo }}
           GH_TOKEN: ${{ secrets.SYNC_PAT }}
           SOURCE_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
+          set -euo pipefail
+          if [ -f ../sync-out/changed.txt ]; then
+            while IFS= read -r file; do
+              [ -n "$file" ] || continue
+              mkdir -p "$(dirname "$file")"
+              cp "../sync-out/files/$file" "$file"
+              git add -- "$file"
+            done < ../sync-out/changed.txt
+          fi
+
+          existing=$(gh pr list --head sync/shibumistack-dev --state open --json number --jq '.[0].number // empty')
+
           if git diff --cached --quiet; then
             echo "::notice title=Nothing to sync::$CONSUMER already matches shibumistack.dev."
+            if [ -n "$existing" ]; then
+              gh pr close "$existing" --delete-branch --comment "Closing obsolete sync PR: \`main\` already matches \`shibumistack.dev\` ($SOURCE_RUN)."
+            fi
             exit 0
           fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git diff --cached --stat
           git checkout -B sync/shibumistack-dev
           git commit -m "chore: sync vendored assets from shibumistack.dev"
-          git push --force origin sync/shibumistack-dev
-          if [ -z "$(gh pr list --head sync/shibumistack-dev --state open --json number --jq '.[].number')" ]; then
-            gh pr create --base main --head sync/shibumistack-dev \
+
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth" push --force origin sync/shibumistack-dev
+
+          draft_flag=""
+          if grep -q '"draft":true' ../sync-out/meta.json; then
+            draft_flag="--draft"
+          fi
+
+          if [ -z "$existing" ]; then
+            gh pr create $draft_flag --base main --head sync/shibumistack-dev \
               --title "chore: sync vendored assets from shibumistack.dev" \
-              --body "Automated sync of the vendored shibumi.css and/or Ship client snapshot.
-
-          Source run: $SOURCE_RUN
-          Review the diff, then merge."
-          fi
-
-  shibumi-forms:
-    runs-on: ubuntu-latest
-    env:
-      SYNC_PAT: ${{ secrets.SYNC_PAT }}
-      CONSUMER: shibumi-forms
-      SHIP_TARGET: scripts/ship.ts
-    steps:
-      - name: Check for SYNC_PAT
-        run: |
-          if [ -z "$SYNC_PAT" ]; then
-            echo "::notice title=Consumer sync skipped::SYNC_PAT is unset. Add a fine-grained PAT (contents + pull requests: write on the shibumistack repos) as a repository secret named SYNC_PAT. See AGENTS.md."
-          fi
-
-      - name: Check out site
-        if: env.SYNC_PAT != ''
-        uses: actions/checkout@v4
-        with:
-          path: shibumistack.dev
-
-      - name: Check out ${{ env.CONSUMER }}
-        if: env.SYNC_PAT != ''
-        uses: actions/checkout@v4
-        with:
-          repository: shibumistack/${{ env.CONSUMER }}
-          token: ${{ secrets.SYNC_PAT }}
-          path: ${{ env.CONSUMER }}
-
-      - uses: oven-sh/setup-bun@v2
-        if: env.SYNC_PAT != ''
-        with:
-          bun-version: latest
-
-      - name: Re-vendor design tokens and Ship client
-        if: env.SYNC_PAT != ''
-        working-directory: ${{ env.CONSUMER }}
-        run: |
-          sh scripts/sync-shibumi-css.sh
-          latest=$(basename "$(ls ../shibumistack.dev/public/ship/v*.ts | sort -V | tail -1)")
-          url="https://shibumistack.dev/ship/$latest"
-          sha=$(sha256sum "../shibumistack.dev/public/ship/$latest" | cut -d' ' -f1)
-          SHIP_URL="$url" SHIP_SHA="$sha" bun -e '
-            const p = "scripts/ship.lock.json";
-            const lock = JSON.parse(await Bun.file(p).text());
-            lock.url = process.env.SHIP_URL;
-            lock.sha256 = process.env.SHIP_SHA;
-            await Bun.write(p, JSON.stringify(lock, null, 2) + "\n");
-          '
-          if ! bun run sync:ship; then
-            echo "::notice title=Ship snapshot not live yet::$url is not being served yet (the site deploy may not have run); copying the local snapshot instead."
-            cp "../shibumistack.dev/public/ship/$latest" "$SHIP_TARGET"
-          fi
-
-      - name: Install and verify
-        if: env.SYNC_PAT != ''
-        working-directory: ${{ env.CONSUMER }}
-        run: |
-          bun install --frozen-lockfile --ignore-scripts
-          bun run typecheck
-          bun test
-
-      - name: Open or update pull request
-        if: env.SYNC_PAT != ''
-        working-directory: ${{ env.CONSUMER }}
-        env:
-          GH_TOKEN: ${{ secrets.SYNC_PAT }}
-          SOURCE_RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then
-            echo "::notice title=Nothing to sync::$CONSUMER already matches shibumistack.dev."
-            exit 0
-          fi
-          git diff --cached --stat
-          git checkout -B sync/shibumistack-dev
-          git commit -m "chore: sync vendored assets from shibumistack.dev"
-          git push --force origin sync/shibumistack-dev
-          if [ -z "$(gh pr list --head sync/shibumistack-dev --state open --json number --jq '.[].number')" ]; then
-            gh pr create --base main --head sync/shibumistack-dev \
-              --title "chore: sync vendored assets from shibumistack.dev" \
-              --body "Automated sync of the vendored shibumi.css and/or Ship client snapshot.
+              --body "Automated sync of the vendored \`shibumi.css\` and/or Ship client snapshot.
 
           Source run: $SOURCE_RUN
           Review the diff, then merge."
